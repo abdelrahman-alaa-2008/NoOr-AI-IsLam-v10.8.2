@@ -1,6 +1,6 @@
 {
   "name": "noor-islam",
-  "version": "10.8.2",
+  "version": "10.8.3",
   "description": "نور الإسلام - المنصة الإيمانية الشاملة",
   "author": {
     "name": "Noor Islam",
@@ -32,6 +32,7 @@
     "files": [
       "electron/**",
       "www/**",
+      "build/icon.png",
       "package.json"
     ],
     "directories": {
@@ -73,6 +74,6 @@
       ],
       "maintainer": "Noor Islam <noor@example.com>"
     },
-    "buildVersion": "10.8.2"
+    "buildVersion": "10.8.3"
   }
 }

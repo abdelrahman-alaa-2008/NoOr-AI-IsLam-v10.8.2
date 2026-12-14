@@ -27,9 +27,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             notifyPre(c, name);
             java.io.File said = AudioService.sayFile(c, "pre", name);
             if (AudioService.adhanPlaying) return;
-            if (said != null) sound = said.getName().replace(".mp3", "");
-            else if (c.getResources().getIdentifier("pre_reminder", "raw", c.getPackageName()) != 0) sound = "pre_reminder";
-            else return;
+            if (said != null) {
+                sound = said.getName().replace(".mp3", "");
+            } else if (sound == null || sound.isEmpty()) {
+                // لا توجد مقدمة صوتية: استخدم الصوت الممرر من المجدول (قد يكون pre_custom) أو النغمة المدمجة
+                if (c.getResources().getIdentifier("pre_reminder", "raw", c.getPackageName()) != 0) sound = "pre_reminder";
+                else return;
+            }
+            // إن كان sound = "pre_custom" من المجدول، نمرره كما هو للخدمة
         }
         if ("salawat".equals(kind)) {
             Scheduler.scheduleSalawat(c);          // الدورة التالية
@@ -43,6 +48,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             ContextCompat.startForegroundService(c, s);
         } catch (Exception e) {
             android.util.Log.w("noor", "service blocked", e);
+            notifyFallback(c, kind, name);   // لا نترك التذكير يضيع لو منع النظام تشغيل الخدمة
         }
     }
 
@@ -59,5 +65,21 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setAutoCancel(true)
                 .build();
         nm.notify((int) (System.currentTimeMillis() % 100000) + 10, n);
+    }
+
+    private void notifyFallback(Context c, String kind, String name) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            Channels.ensure(c);
+            Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            String text = "adhan".equals(kind) ? ("حان الآن موعد أذان " + (name == null ? "" : name)) : "صلِّ على النبي ﷺ";
+            Notification n = new NotificationCompat.Builder(c, Channels.FALLBACK)
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle("نور الإسلام").setContentText(text)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
+                    .setContentIntent(pi).setAutoCancel(true).build();
+            nm.notify((int) (System.currentTimeMillis() % 100000) + 100, n);
+        } catch (Throwable t) { android.util.Log.w("noor", "fallback", t); }
     }
 }

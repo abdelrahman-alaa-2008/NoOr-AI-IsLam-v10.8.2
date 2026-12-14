@@ -10,6 +10,7 @@ final class Channels {
     static final String ADHAN = "noor_adhan";
     static final String PRE = "noor_pre";
     static final String SALAWAT = "noor_salawat";
+    static final String FALLBACK = "noor_fallback";
 
     private Channels() {}
 
@@ -18,6 +19,9 @@ final class Channels {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         make(nm, ADHAN, "الأذان", "إشعار وقت الأذان وتشغيل صوته", true);
         make(nm, PRE, "التذكير قبل الأذان", "تنبيه قبل موعد الأذان بعشر دقائق", false);
+        NotificationChannel fb = new NotificationChannel(FALLBACK, "تنبيهات احتياطية", NotificationManager.IMPORTANCE_HIGH);
+        fb.setDescription("تظهر فقط إذا منع النظام تشغيل الصوت من الخلفية");
+        nm.createNotificationChannel(fb);
         make(nm, SALAWAT, "الصلاة على النبي ﷺ", "تذكير الصلاة على النبي في فترات منتظمة", true);
     }
 

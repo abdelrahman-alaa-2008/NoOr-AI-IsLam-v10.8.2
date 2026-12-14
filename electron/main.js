@@ -47,6 +47,15 @@ app.whenReady().then(() => {
     app.setLoginItemSettings(on ? loginArgs : { openAtLogin: false });
     return app.getLoginItemSettings().openAtLogin;
   });
+  // نغمة تذكير الصلاة على النبي التي يرفعها المستخدم: نكتبها مكان النغمة الافتراضية ليستعملها مُجدول النظام والتطبيق مقفول
+  ipcMain.handle('noor:setSalawatSound', (e, buf) => {
+    try {
+      const fs = require('fs'), f = path.join(app.getPath('userData'), 'sounds', 'salawat.mp3');
+      if (buf && buf.byteLength) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(buf)); }
+      else fs.rmSync(f, { force: true });   // يعود للنغمة الافتراضية (تُستخرج تلقائياً عند أول استخدام)
+      return true;
+    } catch (err) { return false; }
+  });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('before-quit', () => { quitting = true; });

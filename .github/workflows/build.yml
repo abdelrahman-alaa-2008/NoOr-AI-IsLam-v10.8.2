@@ -19,6 +19,12 @@ jobs:
       - run: node scripts/patch-android.js
       - run: npx capacitor-assets generate --android
       - run: npx cap sync android
+      - name: Restore fixed signing key (same signature on every build, so updates install over the old app)
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore && echo "fixed keystore restored"; else echo "::warning::DEBUG_KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"; fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
       - uses: actions/upload-artifact@v4

@@ -4,5 +4,6 @@ contextBridge.exposeInMainWorld('NoorDesktop', {
   isDesktop: true,
   platform: process.platform,
   getAutoStart: () => ipcRenderer.invoke('noor:getAutoStart'),
-  setAutoStart: (on) => ipcRenderer.invoke('noor:setAutoStart', !!on)
+  setAutoStart: (on) => ipcRenderer.invoke('noor:setAutoStart', !!on),
+  setSalawatSound: (buf) => ipcRenderer.invoke('noor:setSalawatSound', buf)
 });

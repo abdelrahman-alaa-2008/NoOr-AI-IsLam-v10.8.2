@@ -48,7 +48,7 @@ public class NoorBridge {
         @JavascriptInterface public void test(String voice) { Scheduler.testAdhan(b.ctx, voice); }
 
         @JavascriptInterface public boolean saveVoice(String id, String base64) {
-            if (id == null || !id.matches("custom_[0-9]+|say_(pre|now)_(fajr|dhuhr|asr|maghrib|isha)")) return false;
+            if (id == null || !id.matches("custom_[0-9]+|salawat_custom|pre_custom|say_(pre|now)_(fajr|dhuhr|asr|maghrib|isha)")) return false;
                 if (base64 == null || base64.isEmpty()) { new File(b.ctx.getFilesDir(), id + ".mp3").delete(); return true; }
             try (FileOutputStream out = new FileOutputStream(new File(b.ctx.getFilesDir(), id + ".mp3"))) {
                 out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
@@ -88,6 +88,13 @@ public class NoorBridge {
     public static class Nat {
         private final NoorBridge b;
         Nat(NoorBridge b) { this.b = b; }
+
+        @JavascriptInterface public void mediaUpdate(String title, String artist, boolean playing) {
+            try { b.ctx.startForegroundService(new Intent(b.ctx, PlayerService.class).putExtra("title", title).putExtra("artist", artist).putExtra("playing", playing)); }
+            catch (Exception e) { android.util.Log.w("noor", "player", e); }
+        }
+
+        @JavascriptInterface public void mediaClear() { b.ctx.stopService(new Intent(b.ctx, PlayerService.class)); }
 
         @JavascriptInterface public void setReminderMinutes(int mins) { Scheduler.setSalawatMinutes(b.ctx, mins); }
 
@@ -148,6 +155,8 @@ public class NoorBridge {
             b.openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:" + b.act.getPackageName())));
         }
         @JavascriptInterface public void testSalawat() { Scheduler.testSalawat(b.ctx); }
+        @JavascriptInterface public void installUpdate(String url) { Updater.start(b.act, url); }
+        @JavascriptInterface public boolean canInstallPackages() { return Updater.canInstall(b.act); }
 
         /* ===== تنزيل سورة كاملة بالكامل من جهة النظام (بدون CORS وبدون تحويل base64) ===== */
         private final java.util.concurrent.ConcurrentHashMap<Integer, double[]> dls = new java.util.concurrent.ConcurrentHashMap<>();

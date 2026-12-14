@@ -15,11 +15,11 @@ pb "Add :UIBackgroundModes:2 string remote-notification"
 sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g' ios/App/App.xcodeproj/project.pbxproj
 sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '16.0'/" ios/App/Podfile
 # ===== رقم الإصدار المعتمد (يظهر في معلومات التطبيق) =====
-sed -i '' 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 10.8.2;/g' ios/App/App.xcodeproj/project.pbxproj
-sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 100802;/g' ios/App/App.xcodeproj/project.pbxproj
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 10.8.2" "$PL"
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion 100802" "$PL"
-echo "ios version -> 10.8.2 (100802)"
+sed -i '' 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 10.8.3;/g' ios/App/App.xcodeproj/project.pbxproj
+sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 100803;/g' ios/App/App.xcodeproj/project.pbxproj
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 10.8.3" "$PL"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion 100803" "$PL"
+echo "ios version -> 10.8.3 (100803)"
 echo ios patched
 
 # ===== أصوات الإشعارات المحلية (التذكير + الأذان) داخل حزمة التطبيق =====

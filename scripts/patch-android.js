@@ -14,10 +14,10 @@ fs.writeFileSync(vg, v);
 {
   const bg = 'android/app/build.gradle';
   let g = fs.readFileSync(bg, 'utf8');
-  g = g.replace(/versionCode\s+\d+/, 'versionCode 100802').replace(/versionName\s+"[^"]*"/, 'versionName "10.8.2"');
+  g = g.replace(/versionCode\s+\d+/, 'versionCode 100803').replace(/versionName\s+"[^"]*"/, 'versionName "10.8.3"');
   fs.writeFileSync(bg, g);
-  if (!/versionName "10\.8\.2"/.test(g)) throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
-  console.log('android version -> 10.8.2 (100802)');
+  if (!/versionName "10\.8\.3"/.test(g)) throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
+  console.log('android version -> 10.8.3 (100803)');
 }
 console.log('android patched');
 
@@ -35,9 +35,24 @@ console.log('android patched');
       '    <receiver android:name=".AlarmReceiver" android:exported="false" />\n' +
       '    <receiver android:name=".BootReceiver" android:exported="true"><intent-filter>' +
       '<action android:name="android.intent.action.BOOT_COMPLETED" />' +
-      '<action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>\n' +
+      '<action android:name="android.intent.action.MY_PACKAGE_REPLACED" />' +
+      '<action android:name="android.intent.action.TIME_SET" />' +
+      '<action android:name="android.intent.action.TIMEZONE_CHANGED" />' +
+      '<action android:name="android.intent.action.QUICKBOOT_POWERON" /></intent-filter></receiver>\n' +
       '    <service android:name=".AudioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n' +
       '</application>');
+  if (!m.includes('.PlayerService'))
+    m = m.replace('</application>', '    <service android:name=".PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n</application>');
+  // ===== تحديث التطبيق من داخله: إذن التثبيت + FileProvider =====
+  if (!m.includes('REQUEST_INSTALL_PACKAGES'))
+    m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>');
+  if (!m.includes('.noorfp'))
+    m = m.replace('</application>',
+      '    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.noorfp" android:exported="false" android:grantUriPermissions="true">' +
+      '<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/noor_file_paths" /></provider>\n</application>');
+  fs.mkdirSync('android/app/src/main/res/xml', { recursive: true });
+  fs.writeFileSync('android/app/src/main/res/xml/noor_file_paths.xml',
+    '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="updates" path="updates/" /></paths>\n');
   fs.writeFileSync(mf, m);
   require('child_process').execSync('node scripts/extract-audio.js', { stdio: 'inherit' });
   if (fs.existsSync('native/raw/pre_reminder.mp3')) {

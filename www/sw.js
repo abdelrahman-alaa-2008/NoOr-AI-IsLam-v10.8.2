@@ -1,5 +1,5 @@
-/* نور الإسلام — عامل الخدمة v19: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
-const VER='noor-v19';
+/* نور الإسلام — عامل الخدمة v31: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
+const VER='noor-v31';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const API_HOSTS=['api.alquran.cloud','www.mp3quran.net','api.aladhan.com','api.quran.com'];
 const IMG_HOSTS=['upload.wikimedia.org','commons.wikimedia.org'];
@@ -12,13 +12,28 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(r.headers.has('range')||/\.(mp3|wav|ogg|m4a|aac)(\?|$)/i.test(u.pathname)||r.destination==='audio'||r.destination==='video')return; // الصوت يُبثّ مباشرة ولا يُخزَّن
+  if(u.origin===location.origin&&/\/version\.json$/.test(u.pathname)){
+    // ملف الإصدار: الشبكة أولاً دائماً حتى يصل إشعار التحديث (لا يُقدَّم من الكاش القديم)
+    e.respondWith(fetch(r,{cache:'no-store'}).catch(async()=>(await (await caches.open(VER)).match(r,{ignoreSearch:true}))||Response.error()));
+    return}
   if(u.origin===location.origin){
-    // ملفات التطبيق: الكاش أولاً (يعمل بلا نت) ثم الشبكة
+    // ملفات التطبيق: الكاش أولاً (يعمل بلا نت) مع تحديثه في الخلفية ليصل الإصدار الجديد عند الفتح التالي
+    if(r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname)){
+      // الصفحة الرئيسية: الشبكة أولاً حتى تصل التعديلات فوراً، وإن لم يوجد إنترنت فالنسخة المخزنة
+      e.respondWith((async()=>{const c=await caches.open(VER);
+        try{const res=await fetch(r,{cache:'no-cache'});if(res&&res.ok){c.put('./index.html',res.clone());return res}}catch{}
+        return (await c.match('./index.html'))||(await c.match(r,{ignoreSearch:true}))||Response.error()})());
+      return}
     e.respondWith((async()=>{const c=await caches.open(VER);
       const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'?await c.match('./index.html'):null);
-      if(hit)return hit;
+      if(hit){e.waitUntil(fetch(r,{cache:'no-cache'}).then(res=>{if(res&&res.ok)return c.put(r,res.clone())}).catch(()=>{}));return hit}
       try{const res=await fetch(r);if(res&&res.ok)c.put(r,res.clone());return res}
       catch{return r.mode==='navigate'?(await c.match('./index.html'))||Response.error():Response.error()}})());
+    return}
+  if(u.hostname==='cdn.jsdelivr.net'&&/transformers|onnxruntime/.test(u.pathname)){
+    // مكتبة حزمة التعرّف على الصوت وملفات WASM: الكاش أولاً بعد أول تنزيل
+    e.respondWith((async()=>{const c=await caches.open(VER);const hit=await c.match(r);if(hit)return hit;
+      const res=await fetch(r);if(res&&res.ok)c.put(r,res.clone());return res})());
     return}
   if(API_HOSTS.includes(u.hostname)){
     // بيانات الواجهات: الشبكة أولاً، وإن فشلت فآخر نسخة محفوظة
@@ -36,3 +51,4 @@ self.addEventListener('notificationclick',e=>{
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
     for(const c of l){if('focus' in c)return c.focus()}
     return self.clients.openWindow('./')}))});
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});

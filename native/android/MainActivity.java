@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         try {
             WebView wv = getBridge().getWebView();
             noor = new NoorBridge(this);
+            PlayerService.web = wv;
             wv.addJavascriptInterface(new NoorBridge.Adhan(noor), "AndroidAdhan");
             wv.addJavascriptInterface(new NoorBridge.Nat(noor), "AndroidNative");
         } catch (Throwable t) { Log.w(TAG, "bridge init", t); }
@@ -67,6 +68,12 @@ public class MainActivity extends BridgeActivity {
                 noor.askPermissions(true);
             } catch (Throwable t) { Log.w(TAG, "perms2", t); }
         }, 12000);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        new Thread(() -> { try { Scheduler.scheduleSalawat(getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "resume", t); } }, "noor-resume").start();
     }
 
     @Override
