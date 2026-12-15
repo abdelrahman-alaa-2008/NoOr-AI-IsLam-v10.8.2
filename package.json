@@ -10,9 +10,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win --x64 --ia32 --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:win": "electron-builder --win --x64 --ia32 --publish never"
   },
   "dependencies": {
     "@capacitor/android": "6.2.0",
@@ -50,29 +48,6 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
-    },
-    "mac": {
-      "icon": "build/icon.png",
-      "category": "public.app-category.lifestyle",
-      "target": [
-        "dmg",
-        "zip"
-      ],
-      "identity": null,
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "للبحث الصوتي",
-        "NSCameraUsageDescription": "للكاميرا",
-        "NSLocationUsageDescription": "لحساب مواقيت الصلاة والقبلة"
-      }
-    },
-    "linux": {
-      "icon": "build/icon.png",
-      "category": "Utility",
-      "target": [
-        "AppImage",
-        "deb"
-      ],
-      "maintainer": "Noor Islam <noor@example.com>"
     },
     "buildVersion": "10.8.3"
   }
