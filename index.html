@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نور الإسلام • v10.8.2 — التحميل الرسمي</title>
+  <title>نور الإسلام • v10.8.3 — التحميل الرسمي</title>
 
-  <link id="dynamicFavicon" rel="icon" href="icon-192.png?v=10.8.2" />
-  <link id="dynamicShortcutIcon" rel="shortcut icon" href="icon-192.png?v=10.8.2" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="icon-192.png?v=10.8.2" />
+  <link id="dynamicFavicon" rel="icon" href="icon-192.png?v=10.8.3" />
+  <link id="dynamicShortcutIcon" rel="shortcut icon" href="icon-192.png?v=10.8.3" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="icon-192.png?v=10.8.3" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -308,7 +308,7 @@
     .hero-subtitle {
       color: var(--text-muted);
       font-size: 0.96rem;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto 22px;
       line-height: 1.75;
     }
@@ -348,8 +348,7 @@
 
     .downloads-grid {
       display: grid;
-      grid-template-columns: minmax(280px, 460px);
-      justify-content: center;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 18px;
       margin-bottom: 24px;
     }
@@ -707,7 +706,7 @@
       <div class="brand-pill">
         <span class="status-dot" aria-hidden="true"></span>
         <span>نور الإسلام</span>
-        <span class="version-tag">• v10.8.2</span>
+        <span class="version-tag">• v10.8.3</span>
       </div>
 
       <div class="nav-actions">
@@ -726,7 +725,7 @@
       <div class="logo-wrapper">
         <div class="logo-halo" aria-hidden="true"></div>
         <img
-          src="icon-192.png?v=10.8.2"
+          src="icon-192.png?v=10.8.3"
           alt="شعار نور الإسلام"
           class="logo-img app-icon-target"
           id="mainLogo"
@@ -734,18 +733,19 @@
       </div>
 
       <div class="badge-version">
-        <span>الإصدار الرسمي v10.8.2</span>
+        <span>الإصدار الرسمي v10.8.3</span>
       </div>
 
       <h1 class="hero-title">نور الإسلام</h1>
       <p class="dedication-line">إهداء وتوثيق صوتي: الشيخ إبراهيم الإسكندراني</p>
       <p class="hero-subtitle">
-        نسخة أندرويد الرسمية للإصدار v10.8.2 متاحة للتحميل الفوري المباشر، أو اضغط على زر النسخ لحفظ رابط التحميل أو الإرشادات لمعرفة خطوات التشغيل.
+        نسخ الإصدار الرسمي v10.8.3 لأندرويد وiOS وويندوز متاحة للتحميل الفوري المباشر، أو اضغط على زر النسخ لحفظ رابط التحميل أو الإرشادات لمعرفة خطوات التشغيل.
       </p>
 
       <div class="filter-bar" role="tablist" aria-label="تصفية حسب الأجهزة">
-        <button type="button" class="filter-btn active" data-filter="all">الكل (1)</button>
-        <button type="button" class="filter-btn" data-filter="mobile">الهواتف (1)</button>
+        <button type="button" class="filter-btn active" data-filter="all">الكل (3)</button>
+        <button type="button" class="filter-btn" data-filter="mobile">الهواتف (2)</button>
+        <button type="button" class="filter-btn" data-filter="desktop">سطح المكتب (1)</button>
       </div>
     </section>
 
@@ -756,12 +756,12 @@
           <div class="card-top">
             <span class="card-badge">نسخة الهواتف</span>
             <div class="platform-title-wrap">
-              <img src="icon-192.png?v=10.8.2" alt="أيقونة أندرويد" class="mini-icon app-icon-target" />
+              <img src="icon-192.png?v=10.8.3" alt="أيقونة أندرويد" class="mini-icon app-icon-target" />
               <h2 class="platform-name">أندرويد <span class="en-sub">(Android)</span></h2>
             </div>
           </div>
           <p class="card-desc">
-            نسخة التطبيق المخصصة لهواتف وأجهزة أندرويد للإصدار v10.8.2 للتحميل والتجربة المباشرة.
+            نسخة التطبيق المخصصة لهواتف وأجهزة أندرويد للإصدار v10.8.3 للتحميل والتجربة المباشرة.
           </p>
         </div>
         <div>
@@ -772,12 +772,58 @@
           <button type="button" class="guide-btn" data-guide="android">إرشادات</button>
         </div>
       </article>
+
+      <!-- 2. iOS -->
+      <article class="platform-card" data-category="mobile" data-platform="ios">
+        <div>
+          <div class="card-top">
+            <span class="card-badge">نسخة الهواتف</span>
+            <div class="platform-title-wrap">
+              <img src="icon-192.png?v=10.8.3" alt="أيقونة iOS" class="mini-icon app-icon-target" />
+              <h2 class="platform-name">آيفون <span class="en-sub">(iOS)</span></h2>
+            </div>
+          </div>
+          <p class="card-desc">
+            حزمة التطبيق لأجهزة iOS للإصدار v10.8.3 للتحميل المباشر والتجربة أو التوقيع حسب بيئة الاختبار.
+          </p>
+        </div>
+        <div>
+          <div class="card-actions">
+            <button type="button" class="copy-btn" data-copy="ios">نسخ</button>
+            <button type="button" class="download-btn" data-download="ios">تحميل الآن</button>
+          </div>
+          <button type="button" class="guide-btn" data-guide="ios">إرشادات</button>
+        </div>
+      </article>
+
+      <!-- 3. ويندوز -->
+      <article class="platform-card" data-category="desktop" data-platform="windows">
+        <div>
+          <div class="card-top">
+            <span class="card-badge">سطح المكتب</span>
+            <div class="platform-title-wrap">
+              <img src="icon-192.png?v=10.8.3" alt="أيقونة ويندوز" class="mini-icon app-icon-target" />
+              <h2 class="platform-name">ويندوز <span class="en-sub">(Windows)</span></h2>
+            </div>
+          </div>
+          <p class="card-desc">
+            نسخة سطح المكتب المخصصة لنظام ويندوز للإصدار v10.8.3 للتحميل والتثبيت المباشر.
+          </p>
+        </div>
+        <div>
+          <div class="card-actions">
+            <button type="button" class="copy-btn" data-copy="windows">نسخ</button>
+            <button type="button" class="download-btn" data-download="windows">تحميل الآن</button>
+          </div>
+          <button type="button" class="guide-btn" data-guide="windows">إرشادات</button>
+        </div>
+      </article>
     </main>
 
     <section class="info-panel" id="setupGuide">
       <h2>إرشادات سريعة للتحميل والتشغيل</h2>
       <p>
-        عند الضغط على «تحميل الآن» يبدأ الانتقال المباشر لتحميل ملف أندرويد للإصدار v10.8.2 دون عرض روابط مكشوفة في الصفحة، ويمكنك استخدام زر «نسخ» لنسخ رابط التحميل في الحافظة وقت الحاجة.
+        عند الضغط على «تحميل الآن» يبدأ الانتقال المباشر لتحميل ملف الإصدار v10.8.3 للمنصة المختارة دون عرض روابط مكشوفة في الصفحة، ويمكنك استخدام زر «نسخ» لنسخ رابط التحميل في الحافظة وقت الحاجة.
       </p>
     </section>
   </div>
@@ -799,16 +845,18 @@
 
   <script>
     const DOWNLOAD_LINKS = {
-      android: "https://github.com/aaboo1q2w3e4r5t6y-oss/NoOr-AI-IsLam-v10.7.0/releases/download/v10.8.2/Noor-Islam-Android.apk"
+      android: "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2/releases/download/v10.8.3/Noor-Islam-Android.apk",
+      ios: "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2/releases/download/v10.8.3/Noor-Islam-iOS-unsigned.ipa",
+      windows: "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2/releases/download/v10.8.3/Noor.Islam.10.8.3.exe"
     };
 
     const ICON_CANDIDATES = [
-      "icon-192.png?v=10.8.2",
-      "./icon-192.png?v=10.8.2",
-      "public/icon-192.png?v=10.8.2",
-      "www/icon-192.png?v=10.8.2",
-      "assets/icon-192.png?v=10.8.2",
-      "icons/icon-192.png?v=10.8.2"
+      "icon-192.png?v=10.8.3",
+      "./icon-192.png?v=10.8.3",
+      "public/icon-192.png?v=10.8.3",
+      "www/icon-192.png?v=10.8.3",
+      "assets/icon-192.png?v=10.8.3",
+      "icons/icon-192.png?v=10.8.3"
     ];
 
     function applyIconSource(src) {
@@ -849,6 +897,22 @@
           "بعد اكتمال التنزيل، افتح ملف APK من مجلد التنزيلات أو شريط الإشعارات.",
           "اسمح بالتثبيت من المتصفح إذا طلب النظام ذلك ثم افتح التطبيق."
         ]
+      },
+      ios: {
+        title: "إرشادات نسخة آيفون (iOS)",
+        steps: [
+          "اضغط على زر «تحميل الآن» لتنزيل حزمة IPA الخاصة بالإصدار v10.8.3.",
+          "هذه الحزمة غير موقّعة للتوزيع المباشر، ويمكن استخدامها للتجربة أو التوقيع عبر أدوات الاختبار المعتمدة.",
+          "بعد التثبيت على الجهاز، فعّل الوثوق بالشهادة من الإعدادات إن لزم الأمر."
+        ]
+      },
+      windows: {
+        title: "إرشادات نسخة ويندوز (Windows)",
+        steps: [
+          "اضغط على زر «تحميل الآن» لتنزيل ملف تشغيل نسخة ويندوز للإصدار v10.8.3.",
+          "بعد اكتمال التنزيل، شغّل الملف واختر «تشغيل على أي حال» (Run anyway) إذا ظهرت نافذة حماية SmartScreen.",
+          "اتبع خطوات التشغيل أو التثبيت حتى يفتح التطبيق بشكل طبيعي."
+        ]
       }
     };
 
@@ -863,7 +927,7 @@
       }, 2500);
     }
 
-    const TASBEEH_STORAGE_KEY = "noor_islam_v1082_tasbeeh";
+    const TASBEEH_STORAGE_KEY = "noor_islam_v1083_tasbeeh";
     const tasbeehCountEl = document.getElementById("tasbeehCount");
     const tasbeehBtn = document.getElementById("tasbeehBtn");
     const resetTasbeehBtn = document.getElementById("resetTasbeehBtn");
