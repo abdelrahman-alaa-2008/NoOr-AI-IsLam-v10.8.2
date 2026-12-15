@@ -11640,5 +11640,69 @@ html.dark ::placeholder{color:#94a3b8;opacity:1}
 html.dark,html.dark body{background-color:#020617}
 html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 </style>
+<div id="update-box" style="margin:12px 0;padding:12px;border:1px solid #ccc;border-radius:8px;">
+  <button id="btn-check-update" type="button" onclick="checkForAppUpdate()">
+    فحص التحديثات
+  </button>
+  <p id="update-status" style="margin:8px 0 0;font-size:14px;"></p>
+  <div id="update-action" style="display:none;margin-top:8px;">
+    <a id="btn-install-update" href="#" download style="display:inline-block;padding:8px 14px;background:#0a7;color:#fff;text-decoration:none;border-radius:6px;">
+      تحديث الآن إلى الإصدار الجديد
+    </a>
+  </div>
+</div>
+
+<script>
+  const CURRENT_APP_VERSION = '10.8.3';
+  const UPDATE_MANIFEST_URL = 'https://YOUR_UPDATE_URL/version.json';
+
+  function compareVersions(a, b) {
+    const pa = String(a).split('.').map(Number);
+    const pb = String(b).split('.').map(Number);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  async function checkForAppUpdate() {
+    const btn = document.getElementById('btn-check-update');
+    const statusEl = document.getElementById('update-status');
+    const actionEl = document.getElementById('update-action');
+    const installLink = document.getElementById('btn-install-update');
+
+    if (btn) btn.disabled = true;
+    if (actionEl) actionEl.style.display = 'none';
+    if (statusEl) statusEl.textContent = 'جاري البحث عن تحديث...';
+
+    try {
+      const res = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('network error');
+      const data = await res.json();
+
+      if (data && data.version && compareVersions(data.version, CURRENT_APP_VERSION) > 0) {
+        if (statusEl) {
+          statusEl.textContent = data.apkUrl
+            ? `يتوفر تحديث جديد: الإصدار ${data.version}`
+            : `يتوفر تحديث جديد (${data.version}) ولكن رابط التحميل غير متوفر.`;
+        }
+        if (data.apkUrl && installLink && actionEl) {
+          installLink.href = data.apkUrl;
+          actionEl.style.display = 'block';
+        }
+      } else if (statusEl) {
+        statusEl.textContent = 'أنت تستخدم أحدث إصدار متاح حالياً.';
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = 'تعذر إتمام الفحص الآن، تأكد من الاتصال بالإنترنت أو رابط التحديث.';
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+</script>
 </body>
 </html>
