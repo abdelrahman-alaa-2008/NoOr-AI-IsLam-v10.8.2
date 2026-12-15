@@ -9,10 +9,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -30,7 +30,7 @@ jobs:
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore && echo "fixed keystore restored"; else echo "::warning::DEBUG_KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"; fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: android-apk
           path: Noor-Islam-Android.apk
@@ -38,10 +38,10 @@ jobs:
   ios:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
       - run: npm install
       - run: npx cap add ios
       - run: ./scripts/patch-ios.sh
@@ -53,7 +53,7 @@ jobs:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNIDENTITY="" build
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry ../../Noor-Islam-iOS-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
           path: Noor-Islam-iOS-unsigned.ipa
@@ -61,13 +61,13 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
       - run: npm install
       - run: npm run dist:win
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: windows-dist
           path: dist/*.exe
@@ -77,71 +77,10 @@ jobs:
     needs: [android, ios, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*
-```[cite: 2]
-
----
-
-### 2. الكود الجاهز لملف `package.json`
-
-```json
-{
-  "name": "noor-islam",
-  "version": "10.8.3",
-  "description": "نور الإسلام - المنصة الإيمانية الشاملة",
-  "author": {
-    "name": "Noor Islam",
-    "email": "noor@example.com"
-  },
-  "homepage": "https://github.com/",
-  "main": "electron/main.js",
-  "scripts": {
-    "start": "electron .",
-    "dist:win": "electron-builder --win --x64 --ia32 --publish never"
-  },
-  "dependencies": {
-    "@capacitor/android": "6.2.0",
-    "@capacitor/core": "6.2.0",
-    "@capacitor/ios": "6.2.0",
-    "@capacitor/local-notifications": "6.1.2"
-  },
-  "devDependencies": {
-    "@capacitor/assets": "3.0.5",
-    "@capacitor/cli": "6.2.0",
-    "electron": "22.3.27",
-    "electron-builder": "24.13.3"
-  },
-  "build": {
-    "appId": "com.noor.islam",
-    "productName": "Noor Islam",
-    "files": [
-      "electron/**",
-      "www/**",
-      "build/icon.png",
-      "package.json"
-    ],
-    "directories": {
-      "buildResources": "build",
-      "output": "dist"
-    },
-    "win": {
-      "icon": "build/icon.ico",
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "legalTrademarks": "Noor Islam"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    },
-    "buildVersion": "10.8.3"
-  }
-}
