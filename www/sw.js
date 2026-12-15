@@ -1,16 +1,20 @@
 /* نور الإسلام — عامل الخدمة v31: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
-const VER='noor-v31';
+const VER='noor-v32';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const API_HOSTS=['api.alquran.cloud','www.mp3quran.net','api.aladhan.com','api.quran.com'];
 const IMG_HOSTS=['upload.wikimedia.org','commons.wikimedia.org'];
+const AUDIO=['abdulbasit','alafasy','banna','fajr_abdulbasit','fajr_alafasy','fajr_makkah','husary','minshawi','mulla','mustafa','naqshbandi','refaat','shaisha','tauba_t1','tauba_t2','tauba_t3'].map(n=>'./audio/'+n+'.mp3');
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{const c=await caches.open(VER);
-    await Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})));self.skipWaiting()})())});
+    await Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})));self.skipWaiting();
+    for(const u of AUDIO)await c.add(u).catch(()=>{})})())});
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==VER)await caches.delete(k);await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
+  if(u.origin===location.origin&&/\/audio\/[^/]+\.mp3$/.test(u.pathname)){ // أصوات الأذان: من الكاش لتعمل بدون نت
+    e.respondWith((async()=>(await (await caches.open(VER)).match(u.href))||fetch(r))());return}
   if(r.headers.has('range')||/\.(mp3|wav|ogg|m4a|aac)(\?|$)/i.test(u.pathname)||r.destination==='audio'||r.destination==='video')return; // الصوت يُبثّ مباشرة ولا يُخزَّن
   if(u.origin===location.origin&&/\/version\.json$/.test(u.pathname)){
     // ملف الإصدار: الشبكة أولاً دائماً حتى يصل إشعار التحديث (لا يُقدَّم من الكاش القديم)

@@ -46,7 +46,12 @@ public class AudioService extends Service {
         java.io.File own = new java.io.File(getFilesDir(), sound + ".mp3");
         // النداء المسجّل بصوت بشري يسبق الأذان، ثم يبدأ الأذان بعد انتهائه
         java.io.File intro = adhan ? sayFile(this, "now", name) : null;
-        if (res == 0 && !own.exists()) { stopAll(); return START_NOT_STICKY; }
+        if (res == 0 && !own.exists()) {
+            // الملف المطلوب غير موجود (مثلاً صوت مخصص حُذف): نستخدم صوتاً مدمجاً بدل أن يمرّ الموعد بصمت
+            String fb = adhan ? "refaat" : "pre".equals(kind) ? "pre_reminder" : "salawat_n";
+            res = getResources().getIdentifier(fb, "raw", getPackageName());
+            if (res == 0) { stopAll(); return START_NOT_STICKY; }
+        }
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "noor:audio");

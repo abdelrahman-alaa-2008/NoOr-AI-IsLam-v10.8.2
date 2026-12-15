@@ -154,6 +154,36 @@ public class NoorBridge {
         @JavascriptInterface public void openAppSettings() {
             b.openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:" + b.act.getPackageName())));
         }
+        @JavascriptInterface public String deviceBrand() { return (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER).toLowerCase(java.util.Locale.ROOT); }
+
+        /** يفتح شاشة «التشغيل التلقائي / الحماية من الإغلاق» الخاصة بالشركة المصنّعة (شاومي، هواوي، أوبو، فيفو، سامسونج...). */
+        @JavascriptInterface public boolean openAutoStart() {
+            final String[][] targets = {
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+                {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+                {"com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"},
+                {"com.asus.mobilemanager", "com.asus.mobilemanager.powersaver.PowerSaverSettings"},
+                {"com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"},
+                {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"}
+            };
+            for (String[] t : targets) {
+                try {
+                    Intent i = new Intent().setComponent(new android.content.ComponentName(t[0], t[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (b.ctx.getPackageManager().resolveActivity(i, 0) == null) continue;
+                    b.ctx.startActivity(i);
+                    return true;
+                } catch (Exception ignored) {}
+            }
+            openAppSettings();   // لا توجد شاشة خاصة: نفتح إعدادات التطبيق العامة
+            return false;
+        }
         @JavascriptInterface public void testSalawat() { Scheduler.testSalawat(b.ctx); }
         @JavascriptInterface public void installUpdate(String url) { Updater.start(b.act, url); }
         @JavascriptInterface public boolean canInstallPackages() { return Updater.canInstall(b.act); }

@@ -61,7 +61,7 @@ final class Scheduler {
         try {
             JSONArray arr = new JSONArray(json == null ? "[]" : json);
             long now = System.currentTimeMillis();
-            for (int i = 0; i < arr.length() && i < 150; i++) {   // كل موعد = تنبيهان، وحد أندرويد 500 تنبيه
+            for (int i = 0; i < arr.length() && i < 150; i++) {   // ٣٠ يوماً × ٥ صلوات؛ كل موعد = تنبيهان، وحد أندرويد 500 تنبيه
               try {
                 JSONObject o = arr.getJSONObject(i);
                 long at = o.getLong("at");
@@ -125,8 +125,10 @@ final class Scheduler {
 
     static void setSalawatMinutes(Context c, int mins) { try { setSalawatMinutes0(c, mins); } catch (Throwable e) { android.util.Log.w("noor", "setSalawatMinutes", e); } }
     private static void setSalawatMinutes0(Context c, int mins) {
-        SharedPreferences.Editor ed = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("sal_min", Math.max(0, mins));
-        ed.remove("sal_anchor");          // تغيير المدة أو التفعيل يبدأ العدّ من الآن
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean changed = sp.getInt("sal_min", -1) != Math.max(0, mins);
+        SharedPreferences.Editor ed = sp.edit().putInt("sal_min", Math.max(0, mins));
+        if (changed) ed.remove("sal_anchor");          // تغيير المدة أو التفعيل يبدأ العدّ من الآن
         ed.apply();
         scheduleSalawat(c);
     }
