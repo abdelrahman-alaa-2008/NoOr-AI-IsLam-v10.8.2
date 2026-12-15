@@ -44,7 +44,7 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npx cap add ios
-      - run: ./scripts/patch-ios.sh
+      - run: bash scripts/patch-ios.sh
       - run: npx capacitor-assets generate --ios
       - run: npx cap sync ios
       - name: Build unsigned IPA
