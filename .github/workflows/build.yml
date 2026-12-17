@@ -1,10 +1,13 @@
 name: Build all platforms
+
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -24,12 +27,31 @@ jobs:
       - run: npx cap sync android
       - name: Restore fixed signing key (same signature on every build, so updates install over the old app)
         env:
-          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           mkdir -p ~/.android
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore && echo "fixed keystore restored"; else echo "::warning::DEBUG_KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"; fi
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > ~/.android/release.keystore
+            cp ~/.android/release.keystore ~/.android/debug.keystore
+            echo "fixed keystore restored"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"
+          fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
+      - name: Sign APK with fixed release keystore
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -f ~/.android/release.keystore ]; then
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore ~/.android/release.keystore \
+              -storepass "$KS_PASS" \
+              -keypass "$KEY_PASS" \
+              Noor-Islam-Android.apk "$KEY_ALIAS"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
