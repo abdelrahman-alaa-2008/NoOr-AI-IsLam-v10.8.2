@@ -1,15 +1,30 @@
-/* نور الإسلام — عامل الخدمة v31: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
-const VER='noor-v32';
+/* نور الإسلام — عامل الخدمة v33: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
+const VER='noor-v33';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const API_HOSTS=['api.alquran.cloud','www.mp3quran.net','api.aladhan.com','api.quran.com'];
 const IMG_HOSTS=['upload.wikimedia.org','commons.wikimedia.org'];
 const AUDIO=['abdulbasit','alafasy','banna','fajr_abdulbasit','fajr_alafasy','fajr_makkah','husary','minshawi','mulla','mustafa','naqshbandi','refaat','shaisha','tauba_t1','tauba_t2','tauba_t3'].map(n=>'./audio/'+n+'.mp3');
+
+async function warmCache(){
+  const c=await caches.open(VER);
+  await Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})));
+  for(const u of AUDIO)await c.add(u).catch(()=>{});
+}
+
 self.addEventListener('install',e=>{
-  e.waitUntil((async()=>{const c=await caches.open(VER);
-    await Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})));self.skipWaiting();
-    for(const u of AUDIO)await c.add(u).catch(()=>{})})())});
+  e.waitUntil((async()=>{
+    await warmCache();
+    await self.skipWaiting();
+  })())
+});
+
 self.addEventListener('activate',e=>{
-  e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==VER)await caches.delete(k);await self.clients.claim()})())});
+  e.waitUntil((async()=>{
+    for(const k of await caches.keys())if(k!==VER)await caches.delete(k);
+    await self.clients.claim();
+  })())
+});
+
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
@@ -50,9 +65,21 @@ self.addEventListener('fetch',e=>{
       const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}).catch(()=>null);
       return hit||(await net)||Response.error()})());}
 });
+
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
     for(const c of l){if('focus' in c)return c.focus()}
     return self.clients.openWindow('./')}))});
-self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
+
+self.addEventListener('message',e=>{
+  if(!e.data)return;
+  if(e.data.type==='SKIP_WAITING')self.skipWaiting();
+  if(e.data.type==='CLEAR_AND_RELOAD'){
+    e.waitUntil((async()=>{
+      for(const k of await caches.keys())await caches.delete(k);
+      await warmCache();
+      await self.skipWaiting();
+    })());
+  }
+});
