@@ -17,7 +17,6 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // أي استثناء غير ملتقط في خيوط جسر الصفحة (JavaBridge) كان يغلق التطبيق فوراً على أجهزة Oppo/ColorOS؛ نسجّله ونتابع
         try {
             final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
@@ -27,7 +26,6 @@ public class MainActivity extends BridgeActivity {
             });
         } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
-        // كل شيء بعد الإقلاع محميّ: أي خطأ هنا يجب ألا يغلق التطبيق (Oppo/ColorOS تغلق التطبيق عند أي استثناء مبكر)
         try {
             WebView wv = getBridge().getWebView();
             noor = new NoorBridge(this);
@@ -37,7 +35,6 @@ public class MainActivity extends BridgeActivity {
             wv.addJavascriptInterface(new SpeechBridge(this, wv), "AndroidSpeech");
         } catch (Throwable t) { Log.w(TAG, "bridge init", t); }
 
-        // الصفحة كبيرة (~25MB): إذا قتل النظام عملية العرض على جهاز ضعيف الذاكرة نعيد التحميل بدل إغلاق التطبيق
         try {
             getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
                 @Override
@@ -58,12 +55,10 @@ public class MainActivity extends BridgeActivity {
 
         try { Channels.ensure(this); } catch (Throwable t) { Log.w(TAG, "channels", t); }
 
-        // الأعمال الثقيلة بعد ظهور الواجهة وخارج مسار الإقلاع
         new Thread(() -> {
             try { Scheduler.rescheduleAll(getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "reschedule", t); }
         }, "noor-reschedule").start();
 
-        // نافذة صلاحيات التشغيل (إشعارات/موقع) بعد ثانيتين، وشاشات الإعدادات مرة واحدة فقط وبعد 12 ثانية
         ui.postDelayed(() -> {
             if (isFinishing() || noor == null) return;
             try { noor.askPermissions(false); } catch (Throwable t) { Log.w(TAG, "perms", t); }
@@ -79,14 +74,13 @@ public class MainActivity extends BridgeActivity {
         }, 12000);
     }
 
-    /** روابط واتساب والاتصال والبريد وأي بروتوكول لا يفهمه الـ WebView تُفتح في التطبيق المناسب بدل صفحة الخطأ. */
     private boolean openExternal(android.net.Uri u) {
         if (u == null) return false;
         String sch = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.ROOT);
         String host = u.getHost() == null ? "" : u.getHost().toLowerCase(java.util.Locale.ROOT);
         boolean web = sch.equals("http") || sch.equals("https");
         boolean wa = host.equals("wa.me") || host.equals("api.whatsapp.com") || host.equals("chat.whatsapp.com") || sch.equals("whatsapp");
-        if (web && !wa) return false;                                   // بقية روابط الويب كما كانت
+        if (web && !wa) return false;
         if (sch.equals("file") || sch.equals("capacitor") || sch.equals("data") || sch.equals("blob") || sch.equals("about") || sch.equals("javascript")) return false;
         try {
             android.content.Intent i;
@@ -95,7 +89,6 @@ public class MainActivity extends BridgeActivity {
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Throwable e) {
-            // واتساب غير مثبّت أو لا يوجد تطبيق يفتح الرابط: نفتحه في المتصفح إن كان رابط ويب
             try {
                 if (wa) {
                     android.net.Uri w = u;
