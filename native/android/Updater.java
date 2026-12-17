@@ -17,17 +17,19 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** تنزيل APK التحديث من داخل التطبيق ثم فتح شاشة التثبيت مباشرة (ضغطة واحدة من المستخدم). */
+/** تنزيل APK التحديث من داخل التطبيق بسرعة متعددة الاتصالات ثم فتح شاشة التثبيت مباشرة. */
 final class Updater {
     private static volatile boolean busy = false;
-    private static final int THREAD_COUNT = 4;
-    private static final long MIN_MULTIPART_BYTES = 2L * 1024L * 1024L; // 2 MB
+    private static final int THREAD_COUNT = 6;
+    private static final long MIN_MULTIPART_BYTES = 1L * 1024L * 1024L; // 1 MB
+    private static final int BUFFER_SIZE = 131072; // 128 KB
 
     private Updater() {}
 
@@ -54,12 +56,15 @@ final class Updater {
         }
         busy = true;
         new Thread(() -> {
+            File dir = new File(a.getExternalFilesDir(null), "updates");
             try {
-                File dir = new File(a.getExternalFilesDir(null), "updates");
-                if (!dir.exists()) dir.mkdirs();
+                if (!dir.exists() && !dir.mkdirs()) {
+                    throw new RuntimeException("cannot create updates dir");
+                }
                 File[] old = dir.listFiles();
                 if (old != null) {
                     for (File f : old) {
+                        //noinspection ResultOfMethodCallIgnored
                         f.delete();
                     }
                 }
@@ -91,13 +96,13 @@ final class Updater {
                 android.util.Log.w("noor", "update failed", t);
                 js(a, "error", 0);
             } finally {
-                cleanupParts(new File(a.getExternalFilesDir(null), "updates"));
+                cleanupParts(dir);
                 busy = false;
             }
         }, "noor-update").start();
     }
 
-    /** فحص دعم Range وحجم الملف الكامل باستخدام HEAD ثم fallback إلى GET Range 0-0 عند الحاجة. */
+    /** فحص دعم Range وحجم الملف الكامل عبر HEAD ثم GET مع Range: bytes=0-0 عند الحاجة. */
     private static long probeTotalSizeAndRange(String urlStr) {
         HttpURLConnection conn = null;
         try {
@@ -106,7 +111,7 @@ final class Updater {
             conn.setRequestMethod("HEAD");
             conn.setInstanceFollowRedirects(true);
             conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
+            conn.setReadTimeout(20000);
             conn.setRequestProperty("User-Agent", "NoorIslam-Updater");
 
             int code = conn.getResponseCode();
@@ -116,7 +121,7 @@ final class Updater {
                 if (len <= 0) {
                     len = parseContentLengthHeader(conn.getHeaderField("Content-Length"));
                 }
-                if (acceptRanges != null && acceptRanges.toLowerCase().contains("bytes") && len > 0) {
+                if (acceptRanges != null && acceptRanges.toLowerCase(Locale.ROOT).contains("bytes") && len > 0) {
                     return len;
                 }
             }
@@ -125,7 +130,6 @@ final class Updater {
             if (conn != null) conn.disconnect();
         }
 
-        // محاولة ثانية عبر GET مع Range: bytes=0-0 لاختبار دعم 206 واستخراج إجمالي الحجم من Content-Range
         HttpURLConnection rangeConn = null;
         try {
             URL url = new URL(urlStr);
@@ -133,7 +137,7 @@ final class Updater {
             rangeConn.setRequestMethod("GET");
             rangeConn.setInstanceFollowRedirects(true);
             rangeConn.setConnectTimeout(15000);
-            rangeConn.setReadTimeout(15000);
+            rangeConn.setReadTimeout(20000);
             rangeConn.setRequestProperty("Range", "bytes=0-0");
             rangeConn.setRequestProperty("User-Agent", "NoorIslam-Updater");
 
@@ -181,9 +185,8 @@ final class Updater {
                 }
             }
 
-            // دمج الأجزاء بالترتيب في الملف النهائي
             try (FileOutputStream fos = new FileOutputStream(out)) {
-                byte[] buf = new byte[65536];
+                byte[] buf = new byte[BUFFER_SIZE];
                 for (File part : partFiles) {
                     if (!part.exists()) return false;
                     try (FileInputStream fis = new FileInputStream(part)) {
@@ -217,7 +220,7 @@ final class Updater {
             int[] lastPct,
             Object pctLock
     ) {
-        int maxRetries = 2;
+        int maxRetries = 3;
         for (int attempt = 0; attempt <= maxRetries; attempt++) {
             long partWritten = 0L;
             HttpURLConnection c = null;
@@ -238,7 +241,7 @@ final class Updater {
 
                 long expectedPartBytes = (end - start) + 1L;
                 try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(partFile)) {
-                    byte[] buf = new byte[65536];
+                    byte[] buf = new byte[BUFFER_SIZE];
                     int n;
                     while ((n = in.read(buf)) > 0) {
                         os.write(buf, 0, n);
@@ -260,7 +263,6 @@ final class Updater {
                 }
                 throw new RuntimeException("incomplete part: " + partWritten + "/" + expectedPartBytes);
             } catch (Throwable t) {
-                // إرجاع البايتات التي تم حسابها لهذا الجزء قبل إعادة المحاولة
                 downloadedBytes.addAndGet(-partWritten);
                 deleteIfExists(partFile);
                 if (attempt == maxRetries) {
@@ -285,7 +287,7 @@ final class Updater {
             long total = c.getContentLengthLong(), got = 0;
             int last = -1;
             try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
-                byte[] buf = new byte[65536];
+                byte[] buf = new byte[BUFFER_SIZE];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     os.write(buf, 0, n);
