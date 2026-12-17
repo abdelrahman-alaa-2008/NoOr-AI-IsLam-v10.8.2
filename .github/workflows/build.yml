@@ -38,19 +38,24 @@ jobs:
             echo "::warning::KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"
           fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
-      - name: Sign APK with fixed release keystore
+      - name: Sign and align APK with fixed release keystore
         env:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -f ~/.android/release.keystore ]; then
-            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore ~/.android/release.keystore \
-              -storepass "$KS_PASS" \
-              -keypass "$KEY_PASS" \
-              Noor-Islam-Android.apk "$KEY_ALIAS"
+            BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+            "$BUILD_TOOLS/zipalign" -p -f 4 android/app/build/outputs/apk/debug/app-debug.apk aligned.apk
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks ~/.android/release.keystore \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "env:KS_PASS" \
+              --key-pass "env:KEY_PASS" \
+              --out Noor-Islam-Android.apk \
+              aligned.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
           fi
       - uses: actions/upload-artifact@v7
         with:
