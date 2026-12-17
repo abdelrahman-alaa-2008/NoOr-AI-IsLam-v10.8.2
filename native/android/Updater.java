@@ -10,14 +10,25 @@ import android.webkit.WebView;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** تنزيل APK التحديث من داخل التطبيق ثم فتح شاشة التثبيت مباشرة (ضغطة واحدة من المستخدم). */
 final class Updater {
     private static volatile boolean busy = false;
+    private static final int THREAD_COUNT = 4;
+    private static final long MIN_MULTIPART_BYTES = 2L * 1024L * 1024L; // 2 MB
+
     private Updater() {}
 
     static boolean canInstall(Activity a) {
@@ -29,33 +40,47 @@ final class Updater {
             Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             a.startActivity(i);
-        } catch (Throwable t) { android.util.Log.w("noor", "install perm", t); }
+        } catch (Throwable t) {
+            android.util.Log.w("noor", "install perm", t);
+        }
     }
 
     static void start(final Activity a, final String url) {
         if (busy) return;
-        if (!canInstall(a)) { js(a, "need_permission", 0); openInstallPermission(a); return; }
+        if (!canInstall(a)) {
+            js(a, "need_permission", 0);
+            openInstallPermission(a);
+            return;
+        }
         busy = true;
         new Thread(() -> {
             try {
                 File dir = new File(a.getExternalFilesDir(null), "updates");
                 if (!dir.exists()) dir.mkdirs();
-                File[] old = dir.listFiles(); if (old != null) for (File f : old) f.delete();
-                File out = new File(dir, "Noor-Islam-update.apk");
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true); c.setConnectTimeout(20000); c.setReadTimeout(30000);
-                int code = c.getResponseCode();
-                if (code / 100 != 2) throw new RuntimeException("http " + code);
-                long total = c.getContentLengthLong(), got = 0; int last = -1;
-                try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
-                    byte[] buf = new byte[65536]; int n;
-                    while ((n = in.read(buf)) > 0) {
-                        os.write(buf, 0, n); got += n;
-                        int pct = total > 0 ? (int) (got * 100 / total) : 0;
-                        if (pct != last) { last = pct; js(a, "downloading", pct); }
+                File[] old = dir.listFiles();
+                if (old != null) {
+                    for (File f : old) {
+                        f.delete();
                     }
                 }
-                if (out.length() < 1_000_000) throw new RuntimeException("file too small");
+
+                File out = new File(dir, "Noor-Islam-update.apk");
+                long total = probeTotalSizeAndRange(url);
+
+                if (total >= MIN_MULTIPART_BYTES) {
+                    boolean ok = downloadMultipart(a, url, dir, out, total);
+                    if (!ok) {
+                        deleteIfExists(out);
+                        downloadSingleStream(a, url, out);
+                    }
+                } else {
+                    downloadSingleStream(a, url, out);
+                }
+
+                if (out.length() < 1_000_000) {
+                    throw new RuntimeException("file too small");
+                }
+
                 js(a, "installing", 100);
                 Uri uri = FileProvider.getUriForFile(a, a.getPackageName() + ".noorfp", out);
                 Intent i = new Intent(Intent.ACTION_VIEW);
@@ -65,8 +90,257 @@ final class Updater {
             } catch (Throwable t) {
                 android.util.Log.w("noor", "update failed", t);
                 js(a, "error", 0);
-            } finally { busy = false; }
+            } finally {
+                cleanupParts(new File(a.getExternalFilesDir(null), "updates"));
+                busy = false;
+            }
         }, "noor-update").start();
+    }
+
+    /** فحص دعم Range وحجم الملف الكامل باستخدام HEAD ثم fallback إلى GET Range 0-0 عند الحاجة. */
+    private static long probeTotalSizeAndRange(String urlStr) {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("HEAD");
+            conn.setInstanceFollowRedirects(true);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(15000);
+            conn.setRequestProperty("User-Agent", "NoorIslam-Updater");
+
+            int code = conn.getResponseCode();
+            if (code >= 200 && code < 400) {
+                String acceptRanges = conn.getHeaderField("Accept-Ranges");
+                long len = conn.getContentLengthLong();
+                if (len <= 0) {
+                    len = parseContentLengthHeader(conn.getHeaderField("Content-Length"));
+                }
+                if (acceptRanges != null && acceptRanges.toLowerCase().contains("bytes") && len > 0) {
+                    return len;
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+
+        // محاولة ثانية عبر GET مع Range: bytes=0-0 لاختبار دعم 206 واستخراج إجمالي الحجم من Content-Range
+        HttpURLConnection rangeConn = null;
+        try {
+            URL url = new URL(urlStr);
+            rangeConn = (HttpURLConnection) url.openConnection();
+            rangeConn.setRequestMethod("GET");
+            rangeConn.setInstanceFollowRedirects(true);
+            rangeConn.setConnectTimeout(15000);
+            rangeConn.setReadTimeout(15000);
+            rangeConn.setRequestProperty("Range", "bytes=0-0");
+            rangeConn.setRequestProperty("User-Agent", "NoorIslam-Updater");
+
+            int code = rangeConn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_PARTIAL) {
+                String contentRange = rangeConn.getHeaderField("Content-Range");
+                long totalFromRange = parseTotalFromContentRange(contentRange);
+                if (totalFromRange > 0) {
+                    return totalFromRange;
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (rangeConn != null) rangeConn.disconnect();
+        }
+
+        return -1L;
+    }
+
+    private static boolean downloadMultipart(final Activity a, final String urlStr, File dir, File out, final long total) {
+        ExecutorService pool = Executors.newFixedThreadPool(THREAD_COUNT);
+        final AtomicLong downloadedBytes = new AtomicLong(0L);
+        final int[] lastPct = new int[]{-1};
+        final Object pctLock = new Object();
+
+        List<File> partFiles = new ArrayList<>();
+        try {
+            long chunkSize = total / THREAD_COUNT;
+            List<Callable<Boolean>> tasks = new ArrayList<>();
+
+            for (int idx = 0; idx < THREAD_COUNT; idx++) {
+                final long start = idx * chunkSize;
+                final long end = (idx == THREAD_COUNT - 1) ? (total - 1L) : ((idx + 1L) * chunkSize - 1L);
+                final File partFile = new File(dir, "part_" + idx + ".tmp");
+                partFiles.add(partFile);
+
+                tasks.add(() -> downloadPartWithRetry(a, urlStr, partFile, start, end, downloadedBytes, total, lastPct, pctLock));
+            }
+
+            List<Future<Boolean>> futures = pool.invokeAll(tasks);
+            for (Future<Boolean> f : futures) {
+                Boolean ok = f.get();
+                if (ok == null || !ok) {
+                    return false;
+                }
+            }
+
+            // دمج الأجزاء بالترتيب في الملف النهائي
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                byte[] buf = new byte[65536];
+                for (File part : partFiles) {
+                    if (!part.exists()) return false;
+                    try (FileInputStream fis = new FileInputStream(part)) {
+                        int n;
+                        while ((n = fis.read(buf)) > 0) {
+                            fos.write(buf, 0, n);
+                        }
+                    }
+                }
+                fos.flush();
+            }
+
+            cleanupParts(dir);
+            return out.length() == total;
+        } catch (Throwable t) {
+            android.util.Log.w("noor", "multipart failed, fallback", t);
+            return false;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static boolean downloadPartWithRetry(
+            Activity a,
+            String urlStr,
+            File partFile,
+            long start,
+            long end,
+            AtomicLong downloadedBytes,
+            long total,
+            int[] lastPct,
+            Object pctLock
+    ) {
+        int maxRetries = 2;
+        for (int attempt = 0; attempt <= maxRetries; attempt++) {
+            long partWritten = 0L;
+            HttpURLConnection c = null;
+            try {
+                deleteIfExists(partFile);
+                URL url = new URL(urlStr);
+                c = (HttpURLConnection) url.openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(20000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("Range", "bytes=" + start + "-" + end);
+                c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+
+                int code = c.getResponseCode();
+                if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) {
+                    throw new RuntimeException("part http " + code);
+                }
+
+                long expectedPartBytes = (end - start) + 1L;
+                try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(partFile)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                        partWritten += n;
+                        long currentTotal = downloadedBytes.addAndGet(n);
+                        int pct = (int) Math.min(99L, (currentTotal * 100L) / total);
+                        synchronized (pctLock) {
+                            if (pct > lastPct[0]) {
+                                lastPct[0] = pct;
+                                js(a, "downloading", pct);
+                            }
+                        }
+                    }
+                    os.flush();
+                }
+
+                if (partWritten == expectedPartBytes && partFile.length() == expectedPartBytes) {
+                    return true;
+                }
+                throw new RuntimeException("incomplete part: " + partWritten + "/" + expectedPartBytes);
+            } catch (Throwable t) {
+                // إرجاع البايتات التي تم حسابها لهذا الجزء قبل إعادة المحاولة
+                downloadedBytes.addAndGet(-partWritten);
+                deleteIfExists(partFile);
+                if (attempt == maxRetries) {
+                    return false;
+                }
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        return false;
+    }
+
+    private static void downloadSingleStream(Activity a, String urlStr, File out) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+        try {
+            int code = c.getResponseCode();
+            if (code / 100 != 2) throw new RuntimeException("http " + code);
+            long total = c.getContentLengthLong(), got = 0;
+            int last = -1;
+            try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    os.write(buf, 0, n);
+                    got += n;
+                    int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                    if (pct != last) {
+                        last = pct;
+                        js(a, "downloading", pct);
+                    }
+                }
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static long parseContentLengthHeader(String header) {
+        if (header == null) return -1L;
+        try {
+            return Long.parseLong(header.trim());
+        } catch (NumberFormatException ignored) {
+            return -1L;
+        }
+    }
+
+    private static long parseTotalFromContentRange(String contentRange) {
+        if (contentRange == null) return -1L;
+        int slashIdx = contentRange.lastIndexOf('/');
+        if (slashIdx < 0 || slashIdx + 1 >= contentRange.length()) return -1L;
+        String totalPart = contentRange.substring(slashIdx + 1).trim();
+        if ("*".equals(totalPart)) return -1L;
+        try {
+            return Long.parseLong(totalPart);
+        } catch (NumberFormatException ignored) {
+            return -1L;
+        }
+    }
+
+    private static void deleteIfExists(File f) {
+        if (f != null && f.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    private static void cleanupParts(File dir) {
+        if (dir == null || !dir.exists()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f.getName().startsWith("part_") && f.getName().endsWith(".tmp")) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
     }
 
     private static void js(final Activity a, final String state, final int pct) {
