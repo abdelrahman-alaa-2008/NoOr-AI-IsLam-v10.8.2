@@ -70,17 +70,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-          cache: 'npm'
       - uses: actions/cache@v4
         with:
           path: |
             ~/.npm
             ~/Library/Caches/CocoaPods
             ios/App/Pods
-          key: ${{ runner.os }}-ios-deps-${{ hashFiles('package-lock.json', 'ios/App/Podfile.lock') }}
+          key: ${{ runner.os }}-ios-deps-${{ hashFiles('package.json', 'ios/App/Podfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-ios-deps-
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
       - run: npm run vendor
       - run: npx cap add ios
       - run: npx capacitor-assets generate --ios
