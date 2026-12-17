@@ -46,7 +46,8 @@ if compgen -G "native/sounds/adhan/*.wav" > /dev/null; then
 fi
 
 if compgen -G "ios/App/App/*.wav" > /dev/null; then
-  ruby -e '
+  if ruby -e 'require "xcodeproj"' 2>/dev/null; then
+    ruby -e '
 require "xcodeproj"
 proj = Xcodeproj::Project.open("ios/App/App.xcodeproj")
 target = proj.targets.find { |t| t.name == "App" }
@@ -60,6 +61,9 @@ end
 proj.save
 puts "sounds added to Xcode project"
 '
+  else
+    echo "xcodeproj gem not installed; wav files copied to ios/App/App"
+  fi
 fi
 
 echo "ios sounds installed"
