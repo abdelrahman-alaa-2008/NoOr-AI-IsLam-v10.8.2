@@ -1,7 +1,7 @@
 {
-  "version": "10.8.4",
+  "version": "10.8.5",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث جديد (10.8.4): تحسين الأداء للأجهزة الضعيفة، وإصلاح مدة تذكير الصلاة على النبي. اضغط تحديث التطبيق ثم ثبت الملف بعد تنزيله.",
-  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/latest/download/Noor-Islam-Android.apk",
-  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/latest"
+  "message": "تحديث 10.8.5: إصلاح الميكروفون في مصحف التسميع، ووضعا «بنت» و«بدون إنترنت»، وحزمة أخف (حوالي 45MB).",
+  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/download/v10.8.5/Noor-Islam-Android.apk",
+  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/tag/v10.8.5"
 }

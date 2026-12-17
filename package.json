@@ -1,6 +1,6 @@
 {
   "name": "noor-islam",
-  "version": "10.8.4",
+  "version": "10.8.5",
   "description": "نور الإسلام - المنصة الإيمانية الشاملة",
   "author": {
     "name": "Noor Islam",
@@ -10,13 +10,16 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win --x64 --ia32 --publish never"
+    "dist:win": "electron-builder --win --x64 --ia32 --publish never",
+    "vendor": "node scripts/vendor-asr.js",
+    "predist:win": "npm run vendor"
   },
   "dependencies": {
     "@capacitor/android": "6.2.0",
     "@capacitor/core": "6.2.0",
     "@capacitor/ios": "6.2.0",
-    "@capacitor/local-notifications": "6.1.2"
+    "@capacitor/local-notifications": "6.1.2",
+    "@huggingface/transformers": "3.8.1"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
@@ -49,6 +52,6 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "buildVersion": "10.8.4"
+    "buildVersion": "10.8.5"
   }
 }

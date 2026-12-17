@@ -1,5 +1,5 @@
-/* نور الإسلام — عامل الخدمة v33: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
-const VER='noor-v33';
+/* نور الإسلام — عامل الخدمة v34: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
+const VER='noor-v34';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const API_HOSTS=['api.alquran.cloud','www.mp3quran.net','api.aladhan.com','api.quran.com'];
 const IMG_HOSTS=['upload.wikimedia.org','commons.wikimedia.org'];
@@ -20,7 +20,7 @@ self.addEventListener('install',e=>{
 
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
-    for(const k of await caches.keys())if(k!==VER)await caches.delete(k);
+    for(const k of await caches.keys())if(k!==VER&&k!=='transformers-cache'&&k!=='noor-asr-lib')await caches.delete(k);
     await self.clients.claim();
   })())
 });
@@ -35,6 +35,8 @@ self.addEventListener('fetch',e=>{
     // ملف الإصدار: الشبكة أولاً دائماً حتى يصل إشعار التحديث (لا يُقدَّم من الكاش القديم)
     e.respondWith(fetch(r,{cache:'no-store'}).catch(async()=>(await (await caches.open(VER)).match(r,{ignoreSearch:true}))||Response.error()));
     return}
+  if(/transformers|onnxruntime|ort-wasm/.test(u.pathname)&&(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net')){
+    e.respondWith((async()=>{const c=await caches.open('noor-asr-lib');const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res&&res.ok)c.put(r,res.clone());return res})());return}
   if(u.origin===location.origin){
     // ملفات التطبيق: الكاش أولاً (يعمل بلا نت) مع تحديثه في الخلفية ليصل الإصدار الجديد عند الفتح التالي
     if(r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname)){

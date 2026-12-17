@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
             PlayerService.web = wv;
             wv.addJavascriptInterface(new NoorBridge.Adhan(noor), "AndroidAdhan");
             wv.addJavascriptInterface(new NoorBridge.Nat(noor), "AndroidNative");
+            wv.addJavascriptInterface(new SpeechBridge(this, wv), "AndroidSpeech");
         } catch (Throwable t) { Log.w(TAG, "bridge init", t); }
 
         // الصفحة كبيرة (~25MB): إذا قتل النظام عملية العرض على جهاز ضعيف الذاكرة نعيد التحميل بدل إغلاق التطبيق

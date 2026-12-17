@@ -676,7 +676,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.4</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.5</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -1360,7 +1360,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.4</div><script>window.NOOR_APP_VERSION="10.8.4";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.5</div><script>window.NOOR_APP_VERSION="10.8.5";</script>
     </footer>
 
     <script>
@@ -6547,7 +6547,7 @@ html{scroll-behavior:auto!important}
             };
         });
 
-        // ---------- مزايا جديدة (10.8.2) ----------
+        // ---------- مزايا جديدة (10.8.5) ----------
         const AR = v => { try { return toArabicDigits(String(v)); } catch { return String(v); } };
         const NUM = (id, d = 0) => { const v = parseFloat(String($(id)?.value ?? '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(',', '.')); return isFinite(v) ? v : d; };
         const FMT = v => AR((Math.round(v * 100) / 100).toLocaleString('en-US'));
@@ -10736,7 +10736,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-<script id="noor-v1082-js">
+<script id="noor-v34-js">
 (function () {
   'use strict';
   var __n = window.__noor || {}, state = __n.state || { syncMode: '', currentSurah: 1, currentAyahNum: 1 };
@@ -11011,10 +11011,10 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.4";
+  const CURRENT_VERSION = "10.8.5";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
-  const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2";
+  const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4";
   const isNativeApp0 = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
   const isDesktopApp0 = !!(window.NoorDesktop && window.NoorDesktop.isDesktop) || /Electron/i.test(navigator.userAgent || "");
   const VERSION_URL = ((isNativeApp0 || isDesktopApp0) ? "https://raw.githubusercontent.com/" + GH_REPO + "/main/version.json" : "./version.json") + "?t=" + Date.now();
@@ -11142,393 +11142,108 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 })();
 </script>
 
-<script id="noor-asr-pack">
-/* ===== حزمة التعرّف على الصوت بدون إنترنت (Whisper tiny متعدد اللغات عبر transformers.js 3.8.1) =====
-   تُنزَّل مرة واحدة (~45MB): المكتبة وملفات ONNX من jsDelivr (يخزّنها sw.js)، والنموذج Xenova/whisper-tiny من Hugging Face
-   (تخزّنه المكتبة في Cache API باسم transformers-cache). بعد التنزيل يعمل التسميع بلا إنترنت. */
-(function () {
-  var LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-  var MODEL = 'Xenova/whisper-tiny', FLAG = 'noor_asr_pack_v1';
-  var asrPromise = null, mod = null;
-  function flag() { try { return localStorage.getItem(FLAG) === '1'; } catch (e) { return false; } }
-  function setFlag(v) { try { v ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch (e) {} }
-
-  async function load(onProgress) {
-    if (asrPromise) return asrPromise;
-    asrPromise = (async function () {
-      mod = mod || await import(LIB);
-      try { mod.env.allowLocalModels = false; mod.env.useBrowserCache = true; } catch (e) {}
-      var files = {};
-      var pipe = await mod.pipeline('automatic-speech-recognition', MODEL, {
-        dtype: 'q8',
-        progress_callback: function (p) {
-          if (!p || !onProgress) return;
-          if (p.status === 'progress' && p.file) { files[p.file] = { l: p.loaded || 0, t: p.total || 0 }; }
-          var L = 0, T = 0; for (var k in files) { L += files[k].l; T += files[k].t; }
-          if (T > 0) onProgress(Math.min(99, Math.round(L * 100 / T)), L, T);
-        }
-      });
-      return pipe;
-    })();
-    asrPromise.catch(function () { asrPromise = null; });
-    return asrPromise;
-  }
-
-  async function download(onProgress) {
-    var pipe = await load(onProgress);
-    // فحص حقيقي: تشغيل النموذج على ثانية صمت للتأكد أنه يعمل فعلاً قبل إعلان الجاهزية
-    await pipe(new Float32Array(16000), { language: 'arabic', task: 'transcribe' });
-    setFlag(true);
-    return true;
-  }
-
-  /* ===== دالة تحميل الحزمة العربية الكبيرة (300+ MB) مع دعم التحميل المجزأ والاستئناف ===== */
-  async function downloadArabicPack(onProgress) {
-    // استخدام نموذج أكبر وأدق للعربية: whisper-base أو نموذج عربي مخصص
-    // يمكن تغيير MODEL_AR إلى 'Xenova/whisper-base' أو نموذج عربي متخصص مثل 'Xenova/whisper-small-ar'
-    var MODEL_AR = 'Xenova/whisper-base'; // نموذج أكبر وأدق للعربية (~300MB)
-    var FLAG_AR = 'noor_asr_arabic_pack_v1';
-    var CACHE_NAME = 'noor-asr-arabic-cache';
-
-    function flagAR() { try { return localStorage.getItem(FLAG_AR) === '1'; } catch (e) { return false; } }
-    function setFlagAR(v) { try { v ? localStorage.setItem(FLAG_AR, '1') : localStorage.removeItem(FLAG_AR); } catch (e) {} }
-
-    // التحقق من وجود الحزمة في IndexedDB للاستئناف
-    var dbName = 'noor_asr_arabic_pack';
-    var storeName = 'model_files';
-
-    function openDB() {
-      return new Promise(function(resolve, reject) {
-        var req = indexedDB.open(dbName, 1);
-        req.onupgradeneeded = function(e) {
-          var db = e.target.result;
-          if (!db.objectStoreNames.contains(storeName)) {
-            db.createObjectStore(storeName, { keyPath: 'url' });
-          }
-        };
-        req.onsuccess = function() { resolve(req.result); };
-        req.onerror = function() { reject(req.error); };
-      });
-    }
-
-    function getStoredFiles(db) {
-      return new Promise(function(resolve, reject) {
-        var tx = db.transaction(storeName, 'readonly');
-        var store = tx.objectStore(storeName);
-        var req = store.getAll();
-        req.onsuccess = function() { resolve(req.result); };
-        req.onerror = function() { reject(req.error); };
-      });
-    }
-
-    function storeFile(db, url, blob, total) {
-      return new Promise(function(resolve, reject) {
-        var tx = db.transaction(storeName, 'readwrite');
-        var store = tx.objectStore(storeName);
-        var req = store.put({ url: url, blob: blob, total: total, timestamp: Date.now() });
-        req.onsuccess = function() { resolve(); };
-        req.onerror = function() { reject(req.error); };
-      });
-    }
-
-    function clearDB(db) {
-      return new Promise(function(resolve, reject) {
-        var tx = db.transaction(storeName, 'readwrite');
-        var store = tx.objectStore(storeName);
-        var req = store.clear();
-        req.onsuccess = function() { resolve(); };
-        req.onerror = function() { reject(req.error); };
-      });
-    }
-
-    // تحميل المكتبة أولاً
-    var mod = await import(LIB);
-    try { mod.env.allowLocalModels = false; mod.env.useBrowserCache = true; } catch (e) {}
-
-    // تحميل النموذج العربي مع تتبع التقدم لكل ملف
-    var filesProgress = {};
-    var pipe = await mod.pipeline('automatic-speech-recognition', MODEL_AR, {
-      dtype: 'q8',
-      progress_callback: function (p) {
-        if (!p || !onProgress) return;
-        if (p.status === 'progress' && p.file) {
-          filesProgress[p.file] = { l: p.loaded || 0, t: p.total || 0 };
-        } else if (p.status === 'done' && p.file) {
-          filesProgress[p.file] = { l: p.total || 0, t: p.total || 0 };
-        }
-        var L = 0, T = 0;
-        for (var k in filesProgress) { L += filesProgress[k].l; T += filesProgress[k].t; }
-        if (T > 0) onProgress(Math.min(99, Math.round(L * 100 / T)), L, T);
-      }
-    });
-
-    // فحص حقيقي للنموذج العربي
-    await pipe(new Float32Array(16000), { language: 'arabic', task: 'transcribe' });
-    setFlagAR(true);
-    return true;
-  }
-
-  async function removeArabicPack() {
-    try { await caches.delete('transformers-cache'); } catch (e) {}
-    try {
-      var req = indexedDB.deleteDatabase('noor_asr_arabic_pack');
-      req.onsuccess = function() {};
-      req.onerror = function() {};
-    } catch (e) {}
-    localStorage.removeItem('noor_asr_arabic_pack_v1');
-  }
-
-  async function remove() {
-    try { await caches.delete('transformers-cache'); } catch (e) {}
-    setFlag(false); asrPromise = null;
-  }
-
-  /* ---- بديل SpeechRecognition يعمل محلياً: يلتقط الصوت ويقسّمه عند الصمت ثم يحوّله بـ Whisper ---- */
-  function NoorSR() { this.lang = 'ar'; this.continuous = true; this.interimResults = false; this.maxAlternatives = 1; this._run = false; this._res = []; }
-  NoorSR.prototype.start = function () {
-    var self = this; if (self._run) return; self._run = true;
-    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
-      if (!self._run) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
-      self._stream = stream;
-      var AC = window.AudioContext || window.webkitAudioContext, ctx;
-      try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
-      self._ctx = ctx;
-      var src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
-      var rate = ctx.sampleRate, buf = [], speaking = false, silentFor = 0, len = 0;
-      self._busy = false;
-      function resample(a) {
-        if (rate === 16000) return a; var r = rate / 16000, n = Math.floor(a.length / r), o = new Float32Array(n);
-        for (var i = 0; i < n; i++) o[i] = a[Math.floor(i * r)]; return o;
-      }
-      function flush() {
-        if (!buf.length) return; var all = new Float32Array(len), off = 0;
-        buf.forEach(function (b) { all.set(b, off); off += b.length; }); buf = []; len = 0; speaking = false; silentFor = 0;
-        if (all.length < rate * 0.4) return;           // أقصر من 0.4 ثانية: ضجيج
-        self._transcribe(resample(all));
-      }
-      proc.onaudioprocess = function (e) {
-        if (!self._run) return; var d = e.inputBuffer.getChannelData(0), sum = 0;
-        for (var i = 0; i < d.length; i++) sum += d[i] * d[i];
-        var rms = Math.sqrt(sum / d.length), dur = d.length / rate;
-        if (rms > 0.015) { if (!speaking) { speaking = true; self.onsoundstart && self.onsoundstart(); self.onspeechstart && self.onspeechstart(); } silentFor = 0; }
-        else if (speaking) silentFor += dur;
-        if (speaking) { buf.push(new Float32Array(d)); len += d.length; if (silentFor > 0.7 || len > rate * 12) flush(); }
-      };
-      src.connect(proc); proc.connect(ctx.destination);
-      self._hb = setInterval(function () { self.onaudiostart && self.onaudiostart(); }, 1000);   // يمنع إعادة التشغيل التلقائي أثناء الصمت
-      self.onstart && self.onstart();
-    }).catch(function () { self._run = false; self.onerror && self.onerror({ error: 'not-allowed' }); self.onend && self.onend(); });
-  };
-  NoorSR.prototype._transcribe = function (audio) {
-    var self = this; if (self._busy) return; self._busy = true;
-    load().then(function (pipe) { return pipe(audio, { language: 'arabic', task: 'transcribe' }); }).then(function (out) {
-      self._busy = false; var text = out && out.text ? String(out.text).trim() : ''; if (!text || !self._run) return;
-      var alt = [{ transcript: text, confidence: 0.8 }]; alt.isFinal = true;
-      var idx = self._res.length; self._res.push(alt);
-      self.onresult && self.onresult({ resultIndex: idx, results: self._res });
-    }).catch(function () { self._busy = false; self.onerror && self.onerror({ error: 'network' }); });
-  };
-  NoorSR.prototype.stop = NoorSR.prototype.abort = function () {
-    var self = this, was = self._run; self._run = false; clearInterval(self._hb);
-    try { self._stream && self._stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-    try { self._ctx && self._ctx.close(); } catch (e) {}
-    if (was && self.onend) { var f = self.onend; self.onend = null; try { f(); } catch (e) {} }
-  };
-
-  window.NoorASR = { SR: NoorSR, ready: flag, download: download, remove: remove };
-  window.__NoorSR_Base = NoorSR;
-  window.__noorPickSR = function () {
-    var native = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (flag() && (!navigator.onLine || !native)) return NoorSR;   // بلا إنترنت أو بلا محرّك مدمج: نستخدم الحزمة المحلية
-    return native || null;
-  };
-
-  /* ---- زر حزمة التعرّف على الصوت العربية (300+ MB) - تحميل مجزأ وقابل للاستئناف ---- */
-  function paintPack(b, ready) { b.textContent = ready ? '✅ حزمة الصوت العربية جاهزة' : '🧠 تحميل حزمة التعرّف على الصوت العربية (≈ 300MB)'; }
-  function injectPack() {
-    var close = document.getElementById('tsm-close');
-    if (!close || document.getElementById('tsm-asr-arabic-pack')) return;
-    var b = document.createElement('button'); b.id = 'tsm-asr-arabic-pack'; b.type = 'button';
-    b.style.cssText = "background:#7c3aed;color:#fff;border:1px solid #a78bfa;border-radius:10px;padding:7px 12px;font-weight:bold;cursor:pointer;font-size:0.82rem;";
-    var api = window.NoorASR_Arabic || {};
-    var ready = api.ready ? api.ready() : false;
-    paintPack(b, ready);
-    close.parentNode.insertBefore(b, close);
-    var st = function (html) { var s = document.getElementById('tsm-status'); if (s) s.innerHTML = html; };
-    b.onclick = async function () {
-      if (b.dataset.busy) return;
-      var api = window.NoorASR_Arabic || {};
-      var ready = api.ready ? api.ready() : false;
-      if (ready) { if (confirm('حزمة التعرّف على الصوت العربية مثبّتة (يعمل التسميع بها بلا إنترنت). هل تريد حذفها؟')) { await (api.remove || function(){})(); paintPack(b, false); st('<span style="color:#f59e0b;">تم حذف حزمة الصوت العربية</span>'); } return; }
-      if (!navigator.onLine) { st('<span style="color:#f59e0b;">⚠️ التنزيل يحتاج إنترنت — يمكن الاستئناف لاحقاً</span>'); return; }
-      b.dataset.busy = '1';
-      try {
-        if (api.download) {
-            await api.download(function (pct, l, t) { b.textContent = '⏳ ' + pct + '% (' + Math.round(l / 1048576) + '/' + Math.round(t / 1048576) + ' MB)'; });
-            st('<span style="color:#10b981;font-weight:bold;">✅ تم تحميل حزمة الصوت العربية وفحصها — التسميع يعمل الآن بدقة عالية بدون إنترنت</span>');
-        } else {
-            throw new Error('API غير متاح');
-        }
-      } catch (e) { st('<span style="color:#ef4444;">✖ فشل تحميل الحزمة: ' + String(e && e.message || e).slice(0, 120) + '</span>'); }
-      delete b.dataset.busy; paintPack(b, (window.NoorASR_Arabic && window.NoorASR_Arabic.ready) ? window.NoorASR_Arabic.ready() : false);
-    };
-  }
-  new MutationObserver(injectPack).observe(document.documentElement, { childList: true, subtree: true });
+<script>
+/* محرك التسميع 10.8.5: «بنت» (محرك الجهاز) أو «بدون إنترنت» (Whisper tiny المكمم ≈45MB) */
+(function(){
+var VER='3.8.1',CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+VER+'/dist/',MODEL='tifa613/itqan-whisper-tiny-ar-quran-onnx',FLAG='noor_asr_quran_1085',MODE='noor_tsm_mode';
+var pipeP=null,busyDL=false;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function mode(){return get(MODE)||(navigator.onLine?'online':'offline')}
+function ready(){return get(FLAG)==='1'}
+function status(t,c){var s=document.getElementById('tsm-status');if(s){s.textContent=t;s.style.color=c||'#cbd5e1'}}
+/* حذف صامت للحزم القديمة */
+(async function(){try{
+ set('noor_asr_pack_v1',null);set('noor_asr_light_1085',null);set('noor_asr_arabic_pack_v1',null);
+ if(window.indexedDB)indexedDB.deleteDatabase('noor_asr_arabic_pack');
+ if(window.caches){await caches.delete('noor-asr-arabic-cache');var c=await caches.open('transformers-cache');
+  for(const r of await c.keys())if(/Xenova\/whisper-/.test(r.url))await c.delete(r)}
+}catch(e){}})();
+/* تخزين النموذج في IndexedDB: يعمل على أندرويد وآيفون (مخطط capacitor:// قد لا يدعم Cache API) */
+function idb(){return new Promise(function(ok,no){var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})}
+function op(m,fn){return idb().then(function(db){return new Promise(function(ok,no){var t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=function(){db.close();ok(r.result)};t.onerror=t.onabort=function(){db.close();no(t.error)}})})}
+var store={
+ match:async function(k){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var v=await op('readonly',function(o){return o.get(String(k))});return v?new Response(v):undefined},
+ put:async function(k,res){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var b=await res.blob();await op('readwrite',function(o){return o.put(b,String(k))})}};
+async function load(onp){
+ if(pipeP)return pipeP;
+ pipeP=(async function(){
+  var base=new URL('./vendor/transformers/',location.href).href,mod;
+  try{mod=await import(base+'transformers.min.js')}catch(e){base=CDN;mod=await import(base+'transformers.min.js')}
+  mod.env.allowLocalModels=false;mod.env.useBrowserCache=false;mod.env.useCustomCache=true;mod.env.customCache=store;
+  mod.env.backends.onnx.wasm.wasmPaths=base;mod.env.backends.onnx.wasm.numThreads=1;
+  var f={};
+  return mod.pipeline('automatic-speech-recognition',MODEL,{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm',progress_callback:function(p){
+   if(p.status!=='progress'||!onp)return;f[p.file]=[p.loaded||0,p.total||0];var l=0,t=0;for(var k in f){l+=f[k][0];t+=f[k][1]}if(t)onp(Math.min(99,Math.round(l*100/t)))}});
+ })();
+ pipeP.catch(function(){pipeP=null});return pipeP;
+}
+function run(p,a){return p(a,{language:'arabic',task:'transcribe'}).catch(function(){return p(a)})}
+async function download(){
+ if(busyDL)return;busyDL=true;paint();
+ try{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  var p=await load(function(n){status('⏳ تحميل الحزمة الخفيفة '+n+'%','#f59e0b')});
+  status('جاري فحص الحزمة…','#f59e0b');await run(p,new Float32Array(16000));
+  set(FLAG,'1');status('✅ الحزمة جاهزة، اضغط «ابدأ التسميع»','#10b981');
+ }catch(e){set(FLAG,null);status('تعذّر تحميل الحزمة. تأكد من الإنترنت ومساحة التخزين ثم اضغط زر التحميل مرة أخرى','#ef4444')}
+ busyDL=false;paint();
+}
+function emit(self,text,final){var a=[{transcript:text,confidence:.8}];a.isFinal=final;var i=self._res.length;if(final)self._res.push(a);var r=self._res.slice();if(!final)r.push(a);self.onresult&&self.onresult({resultIndex:i,results:r})}
+function fail(self,code){self._run=false;self.onerror&&self.onerror({error:code});self.stop()}
+/* بدون إنترنت */
+function Off(){this._res=[]}
+Off.prototype.start=async function(){
+ var s=this;s._run=true;
+ if(!ready()){status('حمّل الحزمة الخفيفة أولاً، جاري البدء…','#f59e0b');await download();if(!ready())return fail(s,'network')}
+ try{
+  s._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(!s._run)return s._free();
+  var x=s._ctx=new (window.AudioContext||window.webkitAudioContext)();await x.resume();
+  var src=x.createMediaStreamSource(s._st),pr=x.createScriptProcessor(4096,1,1),rate=x.sampleRate,buf=[],len=0,quiet=0,floor=.004,q=Promise.resolve();
+  function flush(){var all=new Float32Array(len),o=0;buf.forEach(function(b){all.set(b,o);o+=b.length});buf=[];len=0;quiet=0;
+   if(all.length<rate*.4)return;var k=rate/16000,out=new Float32Array(Math.floor(all.length/k));for(var i=0;i<out.length;i++)out[i]=all[Math.floor(i*k)];
+   status('⚙️ جاري التعرّف…','#38bdf8');
+   q=q.then(function(){return load()}).then(function(p){return run(p,out)}).then(function(r){var t=(r.text||'').trim();if(s._run){status('🟢 الميكروفون يسمعك','#10b981');if(t)emit(s,t,true)}}).catch(function(){})}
+  pr.onaudioprocess=function(e){if(!s._run)return;var d=e.inputBuffer.getChannelData(0),sum=0;for(var i=0;i<d.length;i++)sum+=d[i]*d[i];var v=Math.sqrt(sum/d.length);
+   var talk=v>Math.max(.008,floor*3);if(!talk)floor=floor*.95+v*.05;
+   if(talk){quiet=0;s.onsoundstart&&s.onsoundstart()}else if(len)quiet+=d.length/rate;
+   if(talk||len){buf.push(new Float32Array(d));len+=d.length;if(quiet>.7||len>rate*10)flush()}};
+  src.connect(pr);pr.connect(x.destination);
+  s._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);s.onstart&&s.onstart();
+ }catch(e){fail(s,e.name==='NotAllowedError'?'not-allowed':'audio-capture')}
+};
+Off.prototype._free=function(){clearInterval(this._hb);try{this._st.getTracks().forEach(function(t){t.stop()})}catch(e){}try{this._ctx.close()}catch(e){}this._st=this._ctx=null};
+Off.prototype.stop=Off.prototype.abort=function(){this._run=false;this._free();var f=this.onend;this.onend=null;f&&f()};
+/* بنت داخل تطبيق أندرويد: محرك النظام عبر الجسر */
+var cur=null;
+function Droid(){this._res=[]}
+Droid.prototype.start=function(){cur=this;this._run=true;var s=this;this._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);window.AndroidSpeech.start()};
+Droid.prototype.stop=Droid.prototype.abort=function(){this._run=false;clearInterval(this._hb);if(cur===this){cur=null;window.AndroidSpeech.stop()}var f=this.onend;this.onend=null;f&&f()};
+window.__noorNativeSpeech=function(type,text){var s=cur;if(!s||!s._run)return;
+ if(type==='start')s.onstart&&s.onstart();else if(type==='partial')emit(s,text,false);else if(type==='final')emit(s,text,true);
+ else{status(text==='not-allowed'?'اسمح للتطبيق باستخدام الميكروفون ثم اضغط «ابدأ»':'تعذّر محرك الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,text)}};
+window.__noorPickSR=function(){
+ if(mode()==='offline')return Off;
+ if(!navigator.onLine){status('لا يوجد إنترنت، اختر «تشغيل بدون إنترنت»','#f59e0b');return Off}
+ if(window.AndroidSpeech)return Droid;
+ if(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios')return Off;
+ var electron=/Electron/.test(navigator.userAgent);
+ return (!electron&&(window.SpeechRecognition||window.webkitSpeechRecognition))||Off;
+};
+window.NoorASR={ready:ready,download:download};
+function btn(id,label,fn){var b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=fn;b.style.cssText='flex:1;min-width:140px;padding:10px;border-radius:12px;font-weight:bold;cursor:pointer;border:2px solid #475569;color:#fff;font-family:inherit';return b}
+function pick(m){var p=document.getElementById('tsm-pause');p&&p.click();set(MODE,m);paint();status(m==='online'?'الوضع: تشغيل بـ نت':'الوضع: بدون إنترنت','#38bdf8');if(m==='offline'&&!ready())download()}
+function paint(){['online','offline'].forEach(function(m){var b=document.getElementById('tsm-mode-'+m);if(!b)return;var on=mode()===m;b.style.background=on?'#059669':'#1e293b';b.style.borderColor=on?'#6ee7b7':'#475569';b.setAttribute('aria-pressed',on)});
+ var d=document.getElementById('tsm-pack');if(d){d.textContent=ready()?'✅ حزمة بدون إنترنت جاهزة':busyDL?'⏳ جاري التحميل':'⬇️ تحميل الحزمة الخفيفة (≈46MB)';d.disabled=busyDL||ready()}}
+function inject(){var st=document.getElementById('tsm-start');if(!st||document.getElementById('tsm-mode-online'))return;
+ var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px';
+ row.append(btn('tsm-mode-online','🌐 تشغيل بـ نت',function(){pick('online')}),btn('tsm-mode-offline','📴 تشغيل بدون إنترنت',function(){pick('offline')}),btn('tsm-pack','',download));
+ st.parentNode.before(row);paint()}
+new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
-<script id="noor-asr-arabic-pack">
-/* ===== حزمة التعرّف على الصوت العربية المتطورة (Whisper base/model عربي ~300MB) =====
-   دعم التحميل المجزأ، الاستئناف، التخزين الدائم، ومطابقة عربية دقيقة مع التشكيل والهمزات =====
-   لغات مدعومة: ar-SA (السعودية)، ar-EG (مصر)، ar (عربي قياسي) */
-(function () {
-  var LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-  var MODEL_AR = 'Xenova/whisper-small'; // نموذج كبير ودقيق للعربية (~300MB+)
-  var FLAG_AR = 'noor_asr_arabic_pack_v1';
-  var asrPromiseAR = null, modAR = null;
-
-  function flagAR() { try { return localStorage.getItem(FLAG_AR) === '1'; } catch (e) { return false; } }
-  function setFlagAR(v) { try { v ? localStorage.setItem(FLAG_AR, '1') : localStorage.removeItem(FLAG_AR); } catch (e) {} }
-
-  /* ---- دالة تنظيف وتطبيع النص العربي للمطابقة الدقيقة ---- */
-  function normalizeArabic(text) {
-    if (!text) return '';
-    return text
-      // توحيد أشكال الهمزة
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ؤ/g, 'و')
-      .replace(/ئ/g, 'ي')
-      // إزالة التشكيل (الحركات، الشدة، التنوين)
-      .replace(/[ً-ٰٟ]/g, '')
-      // توحيد الطاء والظاء في بعض اللهجات (اختياري)
-      // .replace(/ط/g, 'ت').replace(/ظ/g, 'ذ')
-      // إزالة علامات الترقيم العربية والزائدة
-      .replace(/[،؛؟«»ـ]/g, ' ')
-      // توحيد المسافات
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  /* ---- دالة مطابقة مرنة للنص العربي (تجاهل التشكيل والهمزات) ---- */
-  function matchArabicFlexible(spoken, expected) {
-    var nSpoken = normalizeArabic(spoken);
-    var nExpected = normalizeArabic(expected);
-    if (nSpoken === nExpected) return { match: true, score: 100 };
-    // مطابقة جزئية: النص المنطوق يحتوي على النص المتوقع أو العكس
-    if (nSpoken.includes(nExpected) || nExpected.includes(nSpoken)) return { match: true, score: 85 };
-    // مطابقة بالكلمات (على الأقل 70% من الكلمات متطابقة)
-    var wordsSpoken = nSpoken.split(' ').filter(function(w){return w.length>1});
-    var wordsExpected = nExpected.split(' ').filter(function(w){return w.length>1});
-    if (wordsExpected.length === 0) return { match: false, score: 0 };
-    var matches = 0;
-    wordsSpoken.forEach(function(w){
-      if (wordsExpected.some(function(ew){ return ew === w || ew.includes(w) || w.includes(ew); })) matches++;
-    });
-    var score = Math.round((matches / wordsExpected.length) * 100);
-    return { match: score >= 70, score: score };
-  }
-
-  async function loadAR(onProgress) {
-    if (asrPromiseAR) return asrPromiseAR;
-    asrPromiseAR = (async function () {
-      modAR = modAR || await import(LIB);
-      try { modAR.env.allowLocalModels = false; modAR.env.useBrowserCache = true; } catch (e) {}
-      var files = {};
-      var pipe = await modAR.pipeline('automatic-speech-recognition', MODEL_AR, {
-        dtype: 'q8',
-        progress_callback: function (p) {
-          if (!p || !onProgress) return;
-          if (p.status === 'progress' && p.file) { files[p.file] = { l: p.loaded || 0, t: p.total || 0 }; }
-          var L = 0, T = 0; for (var k in files) { L += files[k].l; T += files[k].t; }
-          if (T > 0) onProgress(Math.min(99, Math.round(L * 100 / T)), L, T);
-        }
-      });
-      return pipe;
-    })();
-    asrPromiseAR.catch(function () { asrPromiseAR = null; });
-    return asrPromiseAR;
-  }
-
-  async function downloadAR(onProgress) {
-    var pipe = await loadAR(onProgress);
-    // فحص حقيقي: تشغيل النموذج على ثانية صمت للتأكد أنه يعمل فعلاً قبل إعلان الجاهزية
-    await pipe(new Float32Array(16000), { language: 'arabic', task: 'transcribe' });
-    setFlagAR(true);
-    return true;
-  }
-
-  async function removeAR() {
-    try { await caches.delete('transformers-cache'); } catch (e) {}
-    try {
-      var req = indexedDB.deleteDatabase('noor_asr_arabic_pack');
-      req.onsuccess = function() {};
-      req.onerror = function() {};
-    } catch (e) {}
-    setFlagAR(false); asrPromiseAR = null;
-  }
-
-  /* ---- كاشف اللغة العربية التلقائي (ar-SA, ar-EG, ar) ---- */
-  function detectArabicLocale() {
-    var lang = navigator.language || navigator.languages?.[0] || 'ar';
-    if (lang.startsWith('ar-SA') || lang.startsWith('ar-AE') || lang.startsWith('ar-QA') || lang.startsWith('ar-KW') || lang.startsWith('ar-BH') || lang.startsWith('ar-OM') || lang.startsWith('ar-YE')) return 'ar-SA';
-    if (lang.startsWith('ar-EG') || lang.startsWith('ar-LY') || lang.startsWith('ar-SD') || lang.startsWith('ar-DZ') || lang.startsWith('ar-MA') || lang.startsWith('ar-TN')) return 'ar-EG';
-    return 'ar'; // عربي قياسي
-  }
-
-  /* ---- بديل SpeechRecognition محسّن للعربية مع الحزمة المحلية ---- */
-  function NoorSR_AR() {
-    this.lang = detectArabicLocale();
-    this.continuous = true;
-    this.interimResults = true; // نتائج مؤقتة لعرض مباشر
-    this.maxAlternatives = 3;   // عدة بدائل للاختيار الأفضل
-    this._run = false;
-    this._res = [];
-    this._locale = detectArabicLocale();
-  }
-
-  var NoorSR = window.__NoorSR_Base || window.NoorASR && window.NoorASR.SR;
-  NoorSR_AR.prototype = Object.create(NoorSR.prototype);
-  NoorSR_AR.prototype.constructor = NoorSR_AR;
-
-  // تجاوز دالة النسخ لاستخدام النموذج العربي الدقيق
-  NoorSR_AR.prototype._transcribe = function (audio) {
-    var self = this; if (self._busy) return; self._busy = true;
-    loadAR().then(function (pipe) {
-      return pipe(audio, { language: 'arabic', task: 'transcribe' });
-    }).then(function (out) {
-      self._busy = false;
-      var text = out && out.text ? String(out.text).trim() : '';
-      if (!text || !self._run) return;
-      // تطبيق المطابقة المرنة للعربية
-      var alt = [{ transcript: text, confidence: 0.85 }];
-      alt.isFinal = true;
-      var idx = self._res.length; self._res.push(alt);
-      self.onresult && self.onresult({ resultIndex: idx, results: self._res });
-    }).catch(function () { self._busy = false; self.onerror && self.onerror({ error: 'network' }); });
-  };
-
-  // دالة مساعدة للمطابقة في التسميع
-  window.NoorArabicMatch = { normalize: normalizeArabic, match: matchArabicFlexible, locale: detectArabicLocale };
-
-  // تصدير API الحزمة العربية
-  window.NoorASR_Arabic = {
-    SR: NoorSR_AR,
-    ready: flagAR,
-    download: downloadAR,
-    remove: removeAR,
-    locale: detectArabicLocale
-  };
-
-  // تحديث دالة اختيار المحرك لتفضيل الحزمة العربية عند توفرها
-  var originalPickSR = window.__noorPickSR;
-  window.__noorPickSR = function () {
-    // إذا كانت الحزمة العربية جاهزة، استخدمها (الأكثر دقة)
-    if (flagAR() && (!navigator.onLine || true)) return NoorSR_AR;
-    // وإلا السلوك الأصلي (الحزمة متعددة اللغات أو المحرك المدمج)
-    return originalPickSR ? originalPickSR() : (window.SpeechRecognition || window.webkitSpeechRecognition || null);
-  };
-})();
-</script>
 <script>
 /* التواصل معنا: يبقى آخر عنصر في القائمة الرئيسية دائماً */
 (function(){
@@ -11618,7 +11333,7 @@ function scan(n){if(n.nodeType===3){if(R.test(n.nodeValue))one(n);return}if(n.no
 new MutationObserver(function(m){m.forEach(function(r){if(r.type==='characterData')scan(r.target);else r.addedNodes.forEach(scan)})}).observe(document.body,{subtree:true,childList:true,characterData:true});scan(document.body)})();</script>
 <style>.noor-mf,.noor-mf *{font-family:'Amiri Quran','Amiri',serif!important}</style>
 <style id="noor-theme-fix">
-/* ===== إصلاح الوضعين الفاتح والداكن (10.8.4+) ===== */
+/* ===== إصلاح الوضعين الفاتح والداكن (10.8.5+) ===== */
 html{color-scheme:light}
 html.dark{color-scheme:dark}
 html:not(.dark) body{color:#0f172a}
@@ -11660,7 +11375,7 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.4';
+  const CURRENT_APP_VERSION = '10.8.5';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {

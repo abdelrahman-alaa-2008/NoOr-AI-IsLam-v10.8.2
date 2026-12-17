@@ -69,13 +69,13 @@ if (fs.existsSync(vg)) {
   const bg = 'android/app/build.gradle';
   let g = fs.readFileSync(bg, 'utf8');
   g = g
-    .replace(/versionCode\s+\d+/, 'versionCode 100804')
-    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.4"');
+    .replace(/versionCode\s+\d+/, 'versionCode 100805')
+    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.5"');
   fs.writeFileSync(bg, g);
-  if (!/versionName "10\.8\.4"/.test(g)) {
+  if (!/versionName "10\.8\.5"/.test(g)) {
     throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
   }
-  console.log('android version -> 10.8.4 (100804)');
+  console.log('android version -> 10.8.5 (100805)');
 }
 
 console.log('android patched');
@@ -161,3 +161,6 @@ console.log('android patched');
 
   console.log('native adhan layer installed');
 }
+
+// 10.8.5: رؤية خدمة التعرّف الصوتي على أندرويد 11+
+{const mf='android/app/src/main/AndroidManifest.xml';let x=require('fs').readFileSync(mf,'utf8');if(!x.includes('RecognitionService'))require('fs').writeFileSync(mf,x.replace('</manifest>','<queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n</manifest>'));}
