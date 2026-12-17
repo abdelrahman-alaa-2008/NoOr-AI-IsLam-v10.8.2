@@ -11661,7 +11661,7 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 
 <script>
   const CURRENT_APP_VERSION = '10.8.4';
-  const UPDATE_MANIFEST_URL = 'https://YOUR_UPDATE_URL/version.json';
+  const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(Number);
@@ -11685,18 +11685,24 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
     if (statusEl) statusEl.textContent = 'جاري البحث عن تحديث...';
 
     try {
-      const res = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, {
+        cache: 'no-store'
+      });
       if (!res.ok) throw new Error('network error');
-      const data = await res.json();
 
-      if (data && data.version && compareVersions(data.version, CURRENT_APP_VERSION) > 0) {
+      const data = await res.json();
+      const remoteVersion = data && (data.version || data.latestVersion);
+
+      if (remoteVersion && compareVersions(remoteVersion, CURRENT_APP_VERSION) > 0) {
         if (statusEl) {
           statusEl.textContent = data.apkUrl
-            ? `يتوفر تحديث جديد: الإصدار ${data.version}`
-            : `يتوفر تحديث جديد (${data.version}) ولكن رابط التحميل غير متوفر.`;
+            ? `يتوفر تحديث جديد: الإصدار ${remoteVersion}`
+            : `يتوفر تحديث جديد (${remoteVersion}) ولكن رابط التحميل غير متوفر.`;
         }
         if (data.apkUrl && installLink && actionEl) {
           installLink.href = data.apkUrl;
+          installLink.target = '_blank';
+          installLink.rel = 'noopener noreferrer';
           actionEl.style.display = 'block';
         }
       } else if (statusEl) {
