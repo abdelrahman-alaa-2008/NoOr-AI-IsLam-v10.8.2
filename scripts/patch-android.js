@@ -51,8 +51,8 @@ if (add.length > 0 && x.includes('</manifest>')) {
   x = x.replace('</manifest>', `${features}\n</manifest>`);
 }
 
-if (x.includes('<application') && !x.includes('android:usesCleartextTraffic="true"')) {
-  x = x.replace('<application', '<application android:usesCleartextTraffic="true" android:largeHeap="true"');
+if (x.includes('<application') && !x.includes('android:largeHeap="true"')) {
+  x = x.replace('<application', '<application android:largeHeap="true"');
 }
 
 fs.writeFileSync(mf, x);
@@ -148,6 +148,14 @@ console.log('android patched');
     '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="updates" path="updates/" /></paths>\n'
   );
 
+  // 10.8.5: رؤية خدمة التعرّف الصوتي على أندرويد 11+
+  if (!m.includes('RecognitionService') && m.includes('</manifest>')) {
+    m = m.replace(
+      '</manifest>',
+      '    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>'
+    );
+  }
+
   fs.writeFileSync(mf, m);
 
   if (fs.existsSync('scripts/extract-audio.js')) {
@@ -161,6 +169,3 @@ console.log('android patched');
 
   console.log('native adhan layer installed');
 }
-
-// 10.8.5: رؤية خدمة التعرّف الصوتي على أندرويد 11+
-{const mf='android/app/src/main/AndroidManifest.xml';let x=require('fs').readFileSync(mf,'utf8');if(!x.includes('RecognitionService'))require('fs').writeFileSync(mf,x.replace('</manifest>','<queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n</manifest>'));}
