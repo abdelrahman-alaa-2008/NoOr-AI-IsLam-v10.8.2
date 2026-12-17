@@ -85,9 +85,7 @@ jobs:
       - run: npm run vendor
       - name: Add or sync iOS platform
         run: |
-          if [ ! -d "ios" ]; then
-            npx cap add ios
-          fi
+          npx cap add ios --force
           npx capacitor-assets generate --ios
           npx cap sync ios
           if [ -d "ios/App" ] && [ -f "ios/App/Podfile" ]; then
