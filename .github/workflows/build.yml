@@ -73,10 +73,10 @@ jobs:
       - run: npm install
       - run: npm run vendor
       - run: npx cap add ios
-      - run: bash scripts/patch-ios.sh
       - run: npx capacitor-assets generate --ios
       - run: npx cap sync ios
       - run: bash scripts/ios-icons.sh
+      - run: bash scripts/patch-ios.sh
       - name: Build unsigned IPA
         run: |
           cd ios/App
