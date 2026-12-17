@@ -20,7 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
+      - run: npm install --no-audit --no-fund
       - run: npm run vendor
       - run: npx cap add android
       - run: node scripts/patch-android.js
@@ -81,9 +81,16 @@ jobs:
             ${{ runner.os }}-ios-deps-
       - run: npm install --no-audit --no-fund
       - run: npm run vendor
-      - run: npx cap add ios
-      - run: npx capacitor-assets generate --ios
-      - run: npx cap sync ios
+      - name: Add or sync iOS platform
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx capacitor-assets generate --ios
+          npx cap sync ios
+          if [ -d "ios/App" ] && [ -f "ios/App/Podfile" ]; then
+            pod install --project-directory=ios/App
+          fi
       - run: bash scripts/ios-icons.sh
       - run: bash scripts/patch-ios.sh
       - name: Build unsigned IPA
