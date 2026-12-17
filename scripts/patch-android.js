@@ -122,7 +122,8 @@ console.log('android patched');
   if (!m.includes('.PlayerService') && m.includes('</application>')) {
     m = m.replace(
       '</application>',
-      '    <service android:name=".PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n</application>'
+      '    <service android:name=".PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n' +
+        '</application>'
     );
   }
 
@@ -134,11 +135,12 @@ console.log('android patched');
     );
   }
 
+  const fpAuthority = '${applicationId}.noorfp';
   if (!m.includes('.noorfp') && m.includes('</application>')) {
     m = m.replace(
       '</application>',
-      '    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.noorfp" android:exported="false" android:grantUriPermissions="true">' +
-        '<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/noor_file_paths" /></provider>\n</application>'
+      `    <provider android:name="androidx.core.content.FileProvider" android:authorities="${fpAuthority}" android:exported="false" android:grantUriPermissions="true">` +
+        `<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/noor_file_paths" /></provider>\n</application>`
     );
   }
 
