@@ -19,7 +19,7 @@ final class Scheduler {
     private static final int PRE_BASE = 2000;    // 2000..2999
     private static final int SALAWAT_CODE = 3000;   // قديم: يُلغى فقط للتوافق مع الإصدارات السابقة
     private static final int SAL_BASE = 5000;       // 5000..5119 دفعة تنبيهات الصلاة على النبي
-    private static final int SAL_MAX = 120;
+    private static final int SAL_MAX = 12;
     private static final int TEST_CODE = 3001;
 
     private Scheduler() {}

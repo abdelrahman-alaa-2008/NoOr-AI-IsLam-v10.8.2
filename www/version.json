@@ -1,7 +1,7 @@
 {
-  "version": "10.8.3",
+  "version": "10.8.4",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث جديد (10.8.3): إصلاح عمل الأذان وتذكير الصلاة على النبي في الخلفية، وتحسينات المصحف للقراءة وإضافة المصحف المعلّم. اضغط تحديث التطبيق ثم ثبّت الملف بعد تنزيله.",
+  "message": "تحديث جديد (10.8.4): تحسين الأداء للأجهزة الضعيفة، وإصلاح مدة تذكير الصلاة على النبي. اضغط تحديث التطبيق ثم ثبّت الملف بعد تنزيله.",
   "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2/releases/latest/download/Noor-Islam-Android.apk",
   "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2/releases/latest"
 }

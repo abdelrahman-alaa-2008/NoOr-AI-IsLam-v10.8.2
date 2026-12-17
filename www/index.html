@@ -114,7 +114,13 @@ if(ms){ms.setActionHandler('play',()=>noorMedia('play'));ms.setActionHandler('pa
 })();
 
 </script>
-    <meta name="google-site-verification" content="7enXl7aAnbGSs1LSEMJmT5j-OvtWYVDzIwoQ5KDs4oc" />
+    <script>/* الوضع الخفيف للأجهزة الضعيفة (رام ٤ جيجا أو أقل) */
+(()=>{let f;try{f=localStorage.getItem('noor_lite')}catch{}
+if(!/Android/i.test(navigator.userAgent)||f==='0'||(f!=='1'&&!(navigator.deviceMemory<=4)))return;
+document.documentElement.classList.add('noor-lite');
+const c=document.createElement('style');c.textContent='.noor-lite *,.noor-lite *::before,.noor-lite *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;scroll-behavior:auto!important}';
+(document.head||document.documentElement).appendChild(c)})();</script>
+<meta name="google-site-verification" content="7enXl7aAnbGSs1LSEMJmT5j-OvtWYVDzIwoQ5KDs4oc" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
@@ -670,7 +676,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.3</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.4</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -1354,7 +1360,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.3</div><script>window.NOOR_APP_VERSION="10.8.3";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.4</div><script>window.NOOR_APP_VERSION="10.8.4";</script>
     </footer>
 
     <script>
@@ -8131,7 +8137,7 @@ setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
 const nat=()=>{try{window.AndroidNative&&AndroidNative.setReminderMinutes(mins)}catch{}};
 const label=m=>m>=60&&m%60===0?(m===60?'كل ساعة':m===120?'كل ساعتين':`كل ${m/60} ساعات`):`كل ${m} ${m<=10?'دقائق':'دقيقة'}`;
 window.NoorSalawat={get mins(){return mins},label,set:m=>apply(m),ring:()=>ring(true)};
-function apply(m){mins=Math.max(0,Math.min(1440,Math.round(+m||0)));LS('noor_sal_min',String(mins));nat();sched();if(BG())BG().sync();paint();try{window.dispatchEvent(new Event('noor-salawat-changed'))}catch{}}
+function apply(m){mins=Math.max(0,Math.min(1440,Math.round(+m||0)));LS('noor_sal_min',String(mins));if(mins)LS('noor_sal_last',String(mins));nat();sched();if(BG())BG().sync();paint();try{window.dispatchEvent(new Event('noor-salawat-changed'))}catch{}}
 
 /* ===== واجهة التذكير: زر عائم + ورقة سفلية ===== */
 const fab=document.createElement('button');fab.id='sal-fab';fab.type='button';fab.setAttribute('aria-label','تذكير الصلاة على النبي');fab.innerHTML='<i class="fas fa-bell"></i><b></b>';
@@ -8142,7 +8148,7 @@ sh.innerHTML=`<div class="ss-box"><div class="ss-grab"></div>
 <label class="ss-switch"><span>تفعيل التذكير</span><input type="checkbox" id="ss-on"><i></i></label>
 <div class="ss-lbl">اختر الوقت بين كل تذكيرين</div>
 <div class="ss-chips" id="ss-chips">${PRESETS.map(m=>`<button type="button" data-m="${m}">${m>=60&&m%60===0?(m/60).toLocaleString('ar-EG')+' س':m.toLocaleString('ar-EG')+' د'}</button>`).join('')}</div>
-<div class="ss-custom"><input id="ss-custom" type="number" min="1" max="1440" inputmode="numeric" placeholder="وقت مخصص بالدقائق"><button type="button" id="ss-save">حفظ</button></div>
+<div class="ss-custom"><input id="ss-custom" type="text" inputmode="numeric" placeholder="وقت مخصص بالدقائق"><button type="button" id="ss-save">حفظ</button></div>
 <div class="ss-note" id="ss-note"></div>
 <div class="ss-lbl">نغمة التذكير</div>
 <div class="ss-custom"><input id="ss-file" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac" hidden style="display:none"><button type="button" id="ss-pick" style="flex:1">📁 رفع نغمة من جهازك</button><button type="button" id="ss-reset">الافتراضية</button></div>
@@ -8190,10 +8196,11 @@ const openSheet=()=>{sh.classList.add('show');paint()},closeSheet=()=>sh.classLi
 window.openSalawatSheet=openSheet;
 fab.onclick=openSheet;
 sh.addEventListener('click',e=>{const t=e.target;if(t===sh||t.id==='ss-close')return closeSheet();const c=t.closest('[data-m]');if(c)return apply(+c.dataset.m);
-  if(t.closest('#ss-save')){const v=+$('ss-custom').value;if(v>=1&&v<=1440){apply(v);$('ss-custom').value=''}return}
+  if(t.closest('#ss-save')){const v=Math.round(+$('ss-custom').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(v>=1&&v<=1440){apply(v);$('ss-custom').value=''}return}
   if(t.closest('#ss-test'))return ring(true);
   if(t.closest('#ss-perm')){closeSheet();window.openPermCenter&&openPermCenter()}});
-$('ss-on').onchange=e=>apply(e.target.checked?(mins||10):0);
+$('ss-on').onchange=e=>apply(e.target.checked?(mins||+LS('noor_sal_last')||10):0);
+$('ss-custom').onkeydown=e=>{if(e.key==='Enter')$('ss-save').click()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 addEventListener('noor-perm-changed',paint);
 if(LS('noor_sal_hide')==='1')fab.classList.add('min');
@@ -11004,7 +11011,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.3";
+  const CURRENT_VERSION = "10.8.4";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.2";
@@ -11611,7 +11618,7 @@ function scan(n){if(n.nodeType===3){if(R.test(n.nodeValue))one(n);return}if(n.no
 new MutationObserver(function(m){m.forEach(function(r){if(r.type==='characterData')scan(r.target);else r.addedNodes.forEach(scan)})}).observe(document.body,{subtree:true,childList:true,characterData:true});scan(document.body)})();</script>
 <style>.noor-mf,.noor-mf *{font-family:'Amiri Quran','Amiri',serif!important}</style>
 <style id="noor-theme-fix">
-/* ===== إصلاح الوضعين الفاتح والداكن (10.8.3+) ===== */
+/* ===== إصلاح الوضعين الفاتح والداكن (10.8.4+) ===== */
 html{color-scheme:light}
 html.dark{color-scheme:dark}
 html:not(.dark) body{color:#0f172a}
@@ -11653,7 +11660,7 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.3';
+  const CURRENT_APP_VERSION = '10.8.4';
   const UPDATE_MANIFEST_URL = 'https://YOUR_UPDATE_URL/version.json';
 
   function compareVersions(a, b) {
