@@ -49,7 +49,11 @@ public class NoorBridge {
 
         @JavascriptInterface public boolean saveVoice(String id, String base64) {
             if (id == null || !id.matches("custom_[0-9]+|salawat_custom|pre_custom|say_(pre|now)_(fajr|dhuhr|asr|maghrib|isha)")) return false;
-                if (base64 == null || base64.isEmpty()) { new File(b.ctx.getFilesDir(), id + ".mp3").delete(); return true; }
+            if (base64 == null || base64.isEmpty()) {
+                //noinspection ResultOfMethodCallIgnored
+                new File(b.ctx.getFilesDir(), id + ".mp3").delete();
+                return true;
+            }
             try (FileOutputStream out = new FileOutputStream(new File(b.ctx.getFilesDir(), id + ".mp3"))) {
                 out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
                 return true;
@@ -60,22 +64,34 @@ public class NoorBridge {
             try {
                 int res = b.ctx.getResources().getIdentifier(id, "raw", b.ctx.getPackageName());
                 if (res == 0) return;
-                InputStream in = b.ctx.getResources().openRawResource(res);
+
+                Uri mediaUri = null;
                 OutputStream out;
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, name);
                     v.put(MediaStore.Downloads.MIME_TYPE, "audio/mpeg");
                     v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                    Uri u = b.ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                    out = b.ctx.getContentResolver().openOutputStream(u);
+                    mediaUri = b.ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (mediaUri == null) throw new IllegalStateException("null media uri");
+                    out = b.ctx.getContentResolver().openOutputStream(mediaUri);
                 } else {
                     File dir = b.ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    if (dir == null || (!dir.exists() && !dir.mkdirs())) throw new IllegalStateException("no download dir");
                     out = new FileOutputStream(new File(dir, name));
                 }
-                byte[] buf = new byte[16384]; int r;
-                while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
-                out.close(); in.close();
+
+                if (out == null) throw new IllegalStateException("null output stream");
+
+                try (InputStream in = b.ctx.getResources().openRawResource(res); OutputStream target = out) {
+                    byte[] buf = new byte[16384];
+                    int r;
+                    while ((r = in.read(buf)) > 0) {
+                        target.write(buf, 0, r);
+                    }
+                    target.flush();
+                }
+
                 final String msg = "تم الحفظ في التنزيلات";
                 b.act.runOnUiThread(() -> Toast.makeText(b.ctx, msg, Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
@@ -181,14 +197,14 @@ public class NoorBridge {
                     return true;
                 } catch (Exception ignored) {}
             }
-            openAppSettings();   // لا توجد شاشة خاصة: نفتح إعدادات التطبيق العامة
+            openAppSettings();
             return false;
         }
         @JavascriptInterface public void testSalawat() { Scheduler.testSalawat(b.ctx); }
         @JavascriptInterface public void installUpdate(String url) { Updater.start(b.act, url); }
         @JavascriptInterface public boolean canInstallPackages() { return Updater.canInstall(b.act); }
 
-        /* ===== تنزيل سورة كاملة بالكامل من جهة النظام (بدون CORS وبدون تحويل base64) ===== */
+        /* ===== تنزيل سورة كاملة من جهة النظام ===== */
         private final java.util.concurrent.ConcurrentHashMap<Integer, double[]> dls = new java.util.concurrent.ConcurrentHashMap<>();
         private final java.util.concurrent.atomic.AtomicInteger dlSeq = new java.util.concurrent.atomic.AtomicInteger(0);
 
@@ -199,7 +215,7 @@ public class NoorBridge {
                 final int sid = beginSave(name, "audio/mpeg");
                 if (sid <= 0) return -1;
                 final int id = dlSeq.incrementAndGet();
-                final double[] st = new double[]{0, 0};   // [الحالة: 0 جارٍ 1 تم 2 فشل 3 أُلغي, التقدم 0..1]
+                final double[] st = new double[]{0, 0};
                 dls.put(id, st);
                 new Thread(() -> {
                     boolean ok = false;
@@ -235,7 +251,7 @@ public class NoorBridge {
                 if (c.getResponseCode() / 100 != 2) throw new java.io.IOException("http " + c.getResponseCode());
                 long total = c.getContentLengthLong();
                 InputStream in = new java.io.BufferedInputStream(c.getInputStream(), 65536);
-                if (concat) {                                  // مقاطع الآيات: نحذف وسوم ID3 قبل الدمج
+                if (concat) {
                     java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
                     byte[] buf = new byte[16384]; int r;
                     while ((r = in.read(buf)) > 0) { if (st[0] == 3) throw new java.io.IOException("stopped"); bo.write(buf, 0, r); }
@@ -244,7 +260,7 @@ public class NoorBridge {
                     if (e > 128 && d[e - 128] == 'T' && d[e - 127] == 'A' && d[e - 126] == 'G') e -= 128;
                     if (s >= e) throw new java.io.IOException("empty");
                     out.write(d, s, e - s);
-                } else {                                       // ملف سورة كامل: بث مباشر للملف
+                } else {
                     byte[] buf = new byte[65536]; int r; long got = 0;
                     while ((r = in.read(buf)) > 0) {
                         if (st[0] == 3) throw new java.io.IOException("stopped");
@@ -265,8 +281,7 @@ public class NoorBridge {
 
         @JavascriptInterface public void cancelDownload(int id) { double[] st = dls.get(id); if (st != null) st[0] = 3; }
 
-
-        /* ===== حفظ ملف كبير (سورة كاملة) في مجلد التنزيلات على دفعات ===== */
+        /* ===== حفظ ملف كبير في التنزيلات على دفعات ===== */
         private final java.util.HashMap<Integer, Object[]> saves = new java.util.HashMap<>();
         private int saveSeq = 0;
 
@@ -331,7 +346,7 @@ public class NoorBridge {
             if (ContextCompat.checkSelfPermission(act, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 need.add(Manifest.permission.ACCESS_FINE_LOCATION);
             if (!need.isEmpty()) ActivityCompat.requestPermissions(act, need.toArray(new String[0]), 77);
-            if (!full) return;   // شاشات الإعدادات لا تُفتح تلقائياً أثناء الإقلاع
+            if (!full) return;
             if (Build.VERSION.SDK_INT >= 31) {
                 android.app.AlarmManager am = (android.app.AlarmManager) act.getSystemService(Context.ALARM_SERVICE);
                 if (!am.canScheduleExactAlarms()) {
