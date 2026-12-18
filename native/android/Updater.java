@@ -13,13 +13,13 @@ import android.webkit.WebView;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -78,7 +78,7 @@ final class Updater {
                 }
 
                 deleteIfExists(out);
-                if (!tempOut.renameTo(out)) {
+                if (!moveFile(tempOut, out)) {
                     throw new RuntimeException("failed to move apk into place");
                 }
 
@@ -189,20 +189,11 @@ final class Updater {
         try {
             if (f == null || !f.exists() || f.length() < 1_000_000) return false;
             boolean hasManifest = false;
-            boolean hasCert = false;
             try (ZipFile z = new ZipFile(f)) {
                 ZipEntry manifest = z.getEntry("AndroidManifest.xml");
                 hasManifest = manifest != null;
-                Enumeration<? extends ZipEntry> entries = z.entries();
-                while (entries.hasMoreElements()) {
-                    String name = entries.nextElement().getName();
-                    if (name.startsWith("META-INF/") && (name.endsWith(".RSA") || name.endsWith(".DSA") || name.endsWith(".EC"))) {
-                        hasCert = true;
-                        break;
-                    }
-                }
             }
-            if (!hasManifest || !hasCert) return false;
+            if (!hasManifest) return false;
 
             PackageInfo pi = a.getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
             if (pi == null || !a.getPackageName().equals(pi.packageName)) return false;
@@ -217,6 +208,24 @@ final class Updater {
             return true;
         } catch (Throwable t) {
             android.util.Log.w("noor", "apk validation failed", t);
+            return false;
+        }
+    }
+
+    private static boolean moveFile(File src, File dst) {
+        if (src.renameTo(dst)) return true;
+        try (FileInputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(dst)) {
+            byte[] buf = new byte[BUFFER_SIZE];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            out.flush();
+            deleteIfExists(src);
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.w("noor", "copy fallback failed", t);
+            deleteIfExists(dst);
             return false;
         }
     }
