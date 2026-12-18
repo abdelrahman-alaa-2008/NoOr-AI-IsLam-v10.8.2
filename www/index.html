@@ -687,7 +687,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.9</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.9.0</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -1371,7 +1371,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.9</div><script>window.NOOR_APP_VERSION="10.8.9";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.9.0</div><script>window.NOOR_APP_VERSION="10.9.0";</script>
     </footer>
 
     <script>
@@ -2916,7 +2916,7 @@ html{scroll-behavior:auto!important}
             audio._msg = msg;
             audio._label = label;
             const clear = () => { clearTimeout(audio._liveTimer); clearTimeout(audio._slowTimer); clearTimeout(audio._retryT); clearTimeout(audio._stallT); };
-            // 10.8.9: تسجيل المصدر الذي جُرّب وسبب فشله باختصار ليظهر للمستخدم
+            // 10.9.0: تسجيل المصدر الذي جُرّب وسبب فشله باختصار ليظهر للمستخدم
             const hostOf = u => { try { return new URL(u).hostname; } catch (e) { return String(u || '').slice(0, 40); } };
             audio._tried = [];
             audio._note = reason => {
@@ -3027,7 +3027,7 @@ html{scroll-behavior:auto!important}
                 if (next()) return;
                 fail();
             });
-            // 10.8.9: البث المباشر لا ينتهي — لو انتهى أو تجمّد نبدّل المصدر تلقائياً
+            // 10.9.0: البث المباشر لا ينتهي — لو انتهى أو تجمّد نبدّل المصدر تلقائياً
             audio.addEventListener('ended', () => {
                 if (audio.paused && !audio._live) return;
                 audio._note('انقطع البث');
@@ -3046,7 +3046,7 @@ html{scroll-behavior:auto!important}
         const dynCache = (() => { try { return JSON.parse(localStorage.getItem(DYN_KEY) || '{}'); } catch (e) { return {}; } })();
         const dynSave = () => { try { localStorage.setItem(DYN_KEY, JSON.stringify(dynCache)); } catch (e) { /* لا شيء */ } };
         const isDyn = u => typeof u === 'string' && u.indexOf('dyn:') === 0;
-        // 10.8.9: رابط «البث الرسمي/الموثّق» لكل إذاعة حسب الاختيار (ماسبيرو للقاهرة فقط)
+        // 10.9.0: رابط «البث الرسمي/الموثّق» لكل إذاعة حسب الاختيار (ماسبيرو للقاهرة فقط)
         const OFFICIAL_LINKS = {
             'dyn:cairo': { href: 'https://www.maspero.eg/stream/7', label: 'البث الرسمي لإذاعة القاهرة (ماسبيرو) ↗' },
             'dyn:saudi': { href: 'https://www.mp3quran.net/ar/radio', label: 'دليل الإذاعات الرسمي — MP3Quran (السعودية) ↗' },
@@ -3056,7 +3056,7 @@ html{scroll-behavior:auto!important}
         const DYN_DEF = {
             cairo: { mq: /(القاهر|مصر|cairo|egypt)/i, cc: 'EG' },
             saudi: { mq: /(السعود|مكة|مكه|saudi|makkah|mecca)/i, cc: 'SA' },
-            // 10.8.9: الجزائر مستقلة بمصادرها (دليل MP3Quran + Radio Browser + صفحة surahquran)
+            // 10.9.0: الجزائر مستقلة بمصادرها (دليل MP3Quran + Radio Browser + صفحة surahquran)
             algeria: { mq: /(الجزائر|algeria|algerie)/i, cc: 'DZ' }
         };
         // إصلاح 10.8.7: روابط احتياطية ثابتة تُستخدم لو تعذّر جلب الروابط الحديثة (لا إنترنت كافٍ أو الدليل لا يردّ)
@@ -3096,7 +3096,7 @@ html{scroll-behavior:auto!important}
             }
             return [];
         };
-        // 10.8.9: القائمة الثابتة أولاً (تبدأ فوراً) ثم المصادر الديناميكية من MP3Quran/Radio Browser تُضاف كاحتياط — كان الجلب الديناميكي سابقاً لا يُستدعى أبداً
+        // 10.9.0: القائمة الثابتة أولاً (تبدأ فوراً) ثم المصادر الديناميكية من MP3Quran/Radio Browser تُضاف كاحتياط — كان الجلب الديناميكي سابقاً لا يُستدعى أبداً
         const dynStatic = u => DYN_FALLBACK[u.slice(4)] || [];
         const dynGet = u => { const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
         const dynClear = u => { if (isDyn(u)) { delete dynCache[u.slice(4)]; dynSave(); } };
@@ -3166,7 +3166,7 @@ html{scroll-behavior:auto!important}
             const req = audio._liveReq = (audio._liveReq || 0) + 1;
             const go = list0 => {
                 if (req !== audio._liveReq) return;
-                // 10.8.9: على صفحة https نؤخّر روابط http (محتوى مختلط يُحجب في المتصفح/WebView)
+                // 10.9.0: على صفحة https نؤخّر روابط http (محتوى مختلط يُحجب في المتصفح/WebView)
                 const secure = typeof location !== 'undefined' && location.protocol === 'https:';
                 const list = secure ? list0.filter(x => /^https:/i.test(x)).concat(list0.filter(x => !/^https:/i.test(x))) : list0;
                 audio._tried = [];
@@ -10733,7 +10733,6 @@ footer.bg-brand-950 .noor-credit .nc-l,footer.bg-brand-950 .noor-credit .nc-r{co
 .noor-contact{display:flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#25d366,#128c7e)!important;color:#fff!important;font-weight:800}
 #mobile-drawer .noor-contact{grid-column:1/-1;padding:.6rem .75rem;border-radius:.5rem}
 #desktop-nav .noor-contact{padding:.5rem .75rem;border-radius:.5rem;white-space:nowrap}
-        let duaIdx = new Date().getDate() % DUAS.length;
 
 </style>
 <script id="noor-ui-v9-js">
@@ -10741,6 +10740,11 @@ footer.bg-brand-950 .noor-credit .nc-l,footer.bg-brand-950 .noor-credit .nc-r{co
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const dualIdx = (Array.isArray(window.DUAS) && window.DUAS.length)
+  ? new Date().getDate() % window.DUAS.length
+  : ((typeof DUAS !== 'undefined' && Array.isArray(DUAS) && DUAS.length)
+      ? new Date().getDate() % DUAS.length
+      : 0);
 const TILE={
   ad:{i:'fa-mosque',t:'الأذان',s:'اختر المؤذن وفعّله',c:['#34d399','#047857']},
   radio:{i:'fa-broadcast-tower',t:'الإذاعات',s:'بث مباشر الآن',c:['#fb7185','#be123c'],live:1},
@@ -11254,7 +11258,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.9";
+  const CURRENT_VERSION = "10.9.0";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7";
@@ -11779,7 +11783,7 @@ html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.9';
+  const CURRENT_APP_VERSION = '10.9.0';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
