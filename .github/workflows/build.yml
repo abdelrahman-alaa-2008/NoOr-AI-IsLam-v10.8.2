@@ -44,7 +44,7 @@ jobs:
             cp ~/.android/release.keystore ~/.android/debug.keystore
             echo "fixed keystore restored"
           else
-            echo "::warning::KEYSTORE_BASE_64 secret is missing - the APK signature will change on every build and updates will fail to install"
+            echo "::warning::KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"
           fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Sign and align APK with fixed release keystore
