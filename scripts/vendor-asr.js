@@ -1,4 +1,4 @@
-// 10.8.5: ينسخ مكتبة التعرّف وملفات WASM داخل التطبيق لتعمل بلا إنترنت
+// 10.8.7: ينسخ مكتبة التعرّف وملفات WASM داخل التطبيق لتعمل بلا إنترنت
 const fs=require('fs'),src='node_modules/@huggingface/transformers/dist',dst='www/vendor/transformers';
 fs.mkdirSync(dst,{recursive:true});
 const files=fs.readdirSync(src).filter(f=>f==='transformers.min.js'||/^ort.*\.(wasm|mjs)$/.test(f));

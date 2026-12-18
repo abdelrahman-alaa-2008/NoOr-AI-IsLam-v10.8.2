@@ -1,5 +1,5 @@
 #!/bin/bash
-# 10.8.5: يولّد كل مقاسات AppIcon من assets/icon.png (بلا شفافية) على macOS
+# 10.8.7: يولّد كل مقاسات AppIcon من assets/icon.png (بلا شفافية) على macOS
 set -euo pipefail
 SRC="assets/icon.png"
 DST="ios/App/App/Assets.xcassets/AppIcon.appiconset"

@@ -2,18 +2,29 @@
 <html lang="ar" dir="rtl" class="light" data-islamic-theme="rawdah">
 <head>
 <script id="noor-theme-early">
-/* تطبيق المظهر (فاتح/داكن) قبل أول رسم للصفحة: المحفوظ أولاً، وإلا مظهر الجهاز */
-(function(){try{var h=document.documentElement,t=null;try{t=localStorage.getItem('noor_theme')}catch(e){}
-var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
-var dark=t==='dark'||(t!=='light'&&!!(mq&&mq.matches));
-h.classList.toggle('dark',dark);h.classList.toggle('light',!dark);h.style.colorScheme=dark?'dark':'light';
-window.__noorThemeApply=function(d){h.classList.toggle('dark',d);h.classList.toggle('light',!d);h.style.colorScheme=d?'dark':'light';
- var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#020617':'#064e3b');
- var i=document.getElementById('theme-toggle-icon');if(i)i.className=d?'fas fa-sun':'fas fa-moon';
- var b=document.getElementById('drawer-theme');if(b)b.textContent=d?'\u2600\ufe0f المظهر الفاتح':'\ud83c\udf19 المظهر الداكن'};
-document.addEventListener('DOMContentLoaded',function(){window.__noorThemeApply(h.classList.contains('dark'))});
-if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){var s=null;try{s=localStorage.getItem('noor_theme')}catch(x){}if(s!=='dark'&&s!=='light')window.__noorThemeApply(e.matches)});
-}catch(e){}})();
+/* نظام المظهر الجديد 10.8.7: فاتح/داكن شامل. المحفوظ أولاً وإلا مظهر الجهاز، ويتبع تغيّر الجهاز تلقائياً ما لم يختر المستخدم يدوياً. */
+(function(){
+  var h=document.documentElement,KEY='noor_theme';
+  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+  function saved(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='light')?t:null}catch(e){return null}}
+  function isDark(){return h.classList.contains('dark')}
+  function apply(d,persist){
+    h.classList.toggle('dark',d);h.classList.toggle('light',!d);
+    h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#020617':'#064e3b');
+    var i=document.getElementById('theme-toggle-icon');if(i)i.className=d?'fas fa-sun':'fas fa-moon';
+    var b=document.getElementById('drawer-theme');if(b)b.textContent=d?'\u2600\ufe0f المظهر الفاتح':'\ud83c\udf19 المظهر الداكن';
+    if(persist){try{localStorage.setItem(KEY,d?'dark':'light')}catch(e){}}
+    try{window.dispatchEvent(new CustomEvent('noor-theme-changed',{detail:{dark:d}}))}catch(e){}
+  }
+  apply(saved()?saved()==='dark':!!(mq&&mq.matches),false);
+  window.__noorThemeApply=function(d){apply(!!d,false)};
+  window.__noorThemeSet=function(d){apply(!!d,true)};
+  window.toggleTheme=function(){apply(!isDark(),true)};
+  if(mq){var f=function(e){if(!saved())apply(e.matches,false)};if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f)}
+  window.addEventListener('storage',function(e){if(e.key===KEY){var s=saved();if(s)apply(s==='dark',false)}});
+  document.addEventListener('DOMContentLoaded',function(){apply(isDark(),false)});
+})();
 </script>
 <script id="noor-media-bar">
 (()=>{const H={},ms=navigator.mediaSession;
@@ -676,7 +687,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.5</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.7</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -770,7 +781,7 @@ html{scroll-behavior:auto!important}
                         </a>
                     </div>
                     <select id="radio-picker" onchange="switchRadioStation()" class="w-full p-3 rounded-xl bg-slate-800 border border-brand-gold text-white font-bold">
-                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">إذاعة القرآن الكريم — القاهرة</option>
+                        <option value="dyn:cairo">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <audio id="main-radio-audio" controls preload="none" class="w-full h-11 rounded-lg"></audio>
                     <p id="radio-state" class="text-xs text-amber-300 font-semibold min-h-[1rem]"></p>
@@ -818,7 +829,7 @@ html{scroll-behavior:auto!important}
                 <!-- وضع البث المباشر -->
                 <div id="quran-live-bar" class="hidden max-w-2xl mx-auto mb-6 space-y-4">
                     <select id="quran-live-picker" onchange="startQuranStream()" class="w-full p-3.5 rounded-xl border-2 border-brand-gold bg-brand-50 dark:bg-slate-800 font-bold text-center">
-                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">إذاعة القرآن الكريم — القاهرة</option>
+                        <option value="dyn:cairo">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <div class="p-4 rounded-2xl bg-slate-900 border border-brand-gold text-center">
                         <audio id="quran-live-audio" controls class="w-full h-11 rounded-lg"></audio>
@@ -1360,7 +1371,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.5</div><script>window.NOOR_APP_VERSION="10.8.5";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.7</div><script>window.NOOR_APP_VERSION="10.8.7";</script>
     </footer>
 
     <script>
@@ -2729,13 +2740,7 @@ html{scroll-behavior:auto!important}
         renderHijriDate();
 
         // ====== 3. الوضع الليلي والتنقل ======
-        window.toggleTheme = () => {
-            const isDark = !document.documentElement.classList.contains('dark');
-            try { localStorage.setItem('noor_theme', isDark ? 'dark' : 'light'); } catch (e) {}
-            if (window.__noorThemeApply) window.__noorThemeApply(isDark);
-            else { const html = document.documentElement; html.classList.toggle('dark', isDark); html.classList.toggle('light', !isDark); }
-            try { window.dispatchEvent(new CustomEvent('noor-theme-changed', { detail: { dark: isDark } })); } catch (e) {}
-        };
+        // toggleTheme معرَّفة الآن في نظام المظهر الجديد (noor-theme-early)
         if (window.__noorThemeApply) window.__noorThemeApply(document.documentElement.classList.contains('dark'));
 
         document.getElementById('menu-toggle-btn').addEventListener('click', () => {
@@ -2781,16 +2786,41 @@ html{scroll-behavior:auto!important}
         const mainRadioMsg = document.getElementById('radio-state');
         bindStreamFeedback(mainRadio, mainRadioMsg, 'الإذاعة المباشرة');
 
-        // مصادر احتياطية: لو المصدر الأول وقع أو علّق، ينتقل المشغل تلقائياً للتالي
-        const CAIRO_MIRRORS = ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv'];
         // ====== كتالوج الإذاعات الإسلامية (لكل إذاعة مصدر رئيسي ومصادر بديلة) ======
         const qurango = slug => [`https://qurango.net/radio/${slug}`, `https://backup.qurango.net/radio/${slug}`];
+        // 10.8.7: باقي الإذاعات من صفحة surahquran.com — يُستخرج رابط البث الحي من صفحة كل إذاعة عند أول تشغيل ثم يُحفظ
+        const SQ = slug => ['sq:' + slug];
+        const SQ_STATIONS = [
+            ['🇩🇿 إذاعة القرآن الكريم — الجزائر', 'Radio-Quran-Algeria', []],
+            ['🇲🇦 إذاعة القرآن الكريم — المغرب (الرباط)', 'Radio-Quran-Morocco', []],
+            ['🇶🇦 إذاعة القرآن الكريم — قطر 103.4', 'Radio-Quran-Qatar', []],
+            ['🇶🇦 إذاعة القرآن الكريم — قطر 106', 'Radio-Quran-Qatar106', []],
+            ['🇧🇭 إذاعة القرآن الكريم — البحرين', 'Radio-Quran-Bahrain', []],
+            ['🇯🇴 إذاعة القرآن الكريم — الأردن', 'Radio-Quran-Jordan', []],
+            ['🇰🇼 إذاعة القرآن الكريم — الكويت 98.9 FM', 'Radio-Quran-Kuwait', []],
+            ['🇴🇲 إذاعة القرآن الكريم — عُمان (مسقط)', 'Radio-Quran-Oman', []],
+            ['🇵🇰 إذاعة القرآن الكريم — باكستان', 'Radio-Quran-Pakistan', []],
+            ['🇵🇸 إذاعة القرآن الكريم — فلسطين (نابلس)', 'Radio-Quran-Palestine', []],
+            ['🇦🇪 إذاعة الشارقة للقرآن الكريم', 'Radio-Quran-Sharjah', []],
+            ['🇦🇪 إذاعة الرقية الشرعية (الإمارات)', 'Radio-Quran-UAE', qurango('roqiah')],
+            ['🌍 Quran Radio — English', 'Radio-Quran-USA', []],
+            ['📖 قناة السنة النبوية — المدينة المنورة', 'Radio-Quran-noor', []],
+            ['🎧 إذاعة تلاوات خاشعة', 'Radio-Quran-Khashia', []],
+            ['🎧 الإذاعة العامة — تلاوات متنوعة لمختلف القراء', 'Radio-Quran-Mix', qurango('mix')],
+            ['الشيخ عبد الرحمن السديس — إمام الحرم المكي', 'Radio-Quran-Sudais', []],
+            ['الشيخ ياسر الدوسري — إمام الحرم المكي', 'Radio-Quran-Dosari', qurango('yasser_aldosari')],
+            ['الشيخ مشاري العفاسي — تلاوات مرتلة', 'Radio-Quran-Afasi', []],
+            ['الشيخ عبد الباسط عبد الصمد — مجوَّد', 'Radio-Quran-Abdulbasit', qurango('abdulbasit_abdulsamad')],
+            ['📖 إذاعة سورة البقرة — لعدد من القراء', 'Radio-Quran-Baqarah', []],
+            ['📖 إذاعة تفسير القرآن الكريم', 'Radio-Quran-Tafseer', qurango('tafseer')]
+        ];
         const RADIO_GROUPS = [
-            ['إذاعات القرآن الكريم', [
-                ['إذاعة القرآن الكريم — القاهرة', CAIRO_MIRRORS],
-                ['إذاعة القرآن الكريم — السعودية', ['https://stream.radiojar.com/0tpy1h0kxtzuv']],
+            ['إذاعات القرآن الكريم — مصر والسعودية', [
+                ['🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين', ['dyn:cairo']],
+                ['🇸🇦 إذاعة القرآن الكريم — السعودية (مكة المكرمة) · للسعوديين', ['dyn:saudi']],
                 ['القرآن الكريم — بث متنوع على مدار الساعة', qurango('mix')]
             ]],
+            ['إذاعات القرآن الكريم حول العالم (من surahquran.com)', SQ_STATIONS.map(([n, slug, fb]) => [n, SQ(slug).concat(fb)])],
             ['تلاوات متواصلة لكبار القراء', [
                 ['الشيخ محمد صديق المنشاوي', qurango('mohammed_siddiq_alminshawi')],
                 ['الشيخ محمود خليل الحصري', qurango('mahmoud_khalil_alhussary')],
@@ -2832,6 +2862,7 @@ html{scroll-behavior:auto!important}
             offline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
             // فحص سريع: هل يردّ الخادم؟ (no-cors لا يحتاج إذناً من الخادم، ونقطع الاتصال فور وصول الرد)
             probe(url, ms) {
+                if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return Promise.resolve(true);
                 return new Promise(resolve => {
                     let done = false;
                     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -2898,7 +2929,7 @@ html{scroll-behavior:auto!important}
             };
             const arm = ms => {
                 clear();
-                audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3 && !next()) fail(); }, ms || 12000);
+                audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3 && !next()) fail(); }, ms || 20000);
                 audio._slowTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3) liveSay(msg, LIVE_MSG.slow, 'calm'); }, 4500);
             };
             // فحص سريع للمصدر الحالي: إن لم يردّ نقصّر مهلة الانتظار وننتقل للبديل بدل الانتظار الطويل
@@ -2964,12 +2995,138 @@ html{scroll-behavior:auto!important}
                 fail();
             });
         }
+        // ====== 10.8.7: روابط حديثة لإذاعتي القاهرة والسعودية تُجلب مباشرة من دليل MP3Quran الرسمي + Radio Browser (بدل رابط ثابت قد يتعطّل) ======
+        const DYN_KEY = 'noor_dyn_streams_v2', DYN_TTL = 3600 * 1000;
+        const dynCache = (() => { try { return JSON.parse(localStorage.getItem(DYN_KEY) || '{}'); } catch (e) { return {}; } })();
+        const dynSave = () => { try { localStorage.setItem(DYN_KEY, JSON.stringify(dynCache)); } catch (e) { /* لا شيء */ } };
+        const isDyn = u => typeof u === 'string' && u.indexOf('dyn:') === 0;
+        const DYN_DEF = {
+            cairo: { mq: /(القاهر|مصر|cairo|egypt)/i, cc: 'EG' },
+            saudi: { mq: /(السعود|مكة|مكه|saudi|makkah|mecca)/i, cc: 'SA' }
+        };
+        // إصلاح 10.8.7: روابط احتياطية ثابتة تُستخدم لو تعذّر جلب الروابط الحديثة (لا إنترنت كافٍ أو الدليل لا يردّ)
+        const DYN_FALLBACK = {
+            cairo: ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n0d.radiojar.com/8s5u5tpdtwzuv'],
+            saudi: ['https://stream.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv']
+        };
+        const QURAN_RE = /(قرآن|قران|quran|koran)/i;
+        const RB_HOSTS = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
+        const dynFetch = (url, ms) => new Promise(resolve => {
+            let done = false;
+            const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+            const fin = v => { if (done) return; done = true; clearTimeout(t); resolve(v); };
+            const t = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) { /* لا شيء */ } fin(null); }, ms || 8000);
+            try {
+                fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+                    .then(r => (r.ok ? r.json() : null)).then(fin, () => fin(null));
+            } catch (e) { fin(null); }
+        });
+        const dynMq = async key => {
+            const d = DYN_DEF[key];
+            const j = await dynFetch('https://www.mp3quran.net/api/v3/radios?language=ar', 9000);
+            const arr = (j && (j.radios || j.radio)) || (Array.isArray(j) ? j : []);
+            return (Array.isArray(arr) ? arr : [])
+                .filter(r => r && r.url && d.mq.test(String(r.name || '')) && QURAN_RE.test(String(r.name || '')))
+                .map(r => String(r.url).trim());
+        };
+        const dynRb = async key => {
+            const d = DYN_DEF[key];
+            for (const h of RB_HOSTS) {
+                const j = await dynFetch(h + '/json/stations/search?countrycode=' + d.cc + '&name=quran&hidebroken=true&order=clickcount&reverse=true&limit=25', 8000);
+                if (Array.isArray(j) && j.length) {
+                    return j.filter(x => x && x.lastcheckok !== 0).map(x => String(x.url_resolved || x.url || '').trim()).filter(Boolean);
+                }
+            }
+            return [];
+        };
+        const dynGet = u => { const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
+        const dynClear = u => { if (isDyn(u)) { delete dynCache[u.slice(4)]; dynSave(); } };
+        const dynPending = {};
+        function dynResolve(u) {
+            const hit = dynGet(u);
+            if (hit) return Promise.resolve(hit);
+            const key = u.slice(4);
+            if (dynPending[key]) return dynPending[key];
+            dynPending[key] = Promise.all([dynMq(key).catch(() => []), dynRb(key).catch(() => [])])
+                .then(([a, b]) => {
+                    const seen = {};
+                    const uniq = a.concat(b.slice(0, 4)).filter(x => /^https?:\/\//i.test(x) && !seen[x] && (seen[x] = 1));
+                    uniq.sort((x, y) => (/^https:/i.test(y) ? 1 : 0) - (/^https:/i.test(x) ? 1 : 0));
+                    const fb = (DYN_FALLBACK[key] || []).filter(x => !seen[x]);
+                    if (uniq.length) { dynCache[key] = { u: uniq.concat(fb), t: Date.now() }; dynSave(); return uniq.concat(fb); }
+                    return fb;
+                })
+                .then(v => { delete dynPending[key]; return v; });
+            return dynPending[key];
+        }
+        // تجهيز هادئ مسبق ليبدأ البث فوراً عند الضغط
+        setTimeout(() => { if (!NET.offline()) { dynResolve('dyn:cairo'); dynResolve('dyn:saudi'); } }, 4000);
+        // ====== 10.8.7: استخراج رابط البث الحي من صفحة الإذاعة في surahquran.com ======
+        const SQ_KEY = 'noor_sq_streams_v1', SQ_TTL = 7 * 24 * 3600 * 1000;
+        const sqCache = (() => { try { return JSON.parse(localStorage.getItem(SQ_KEY) || '{}'); } catch (e) { return {}; } })();
+        const sqSave = () => { try { localStorage.setItem(SQ_KEY, JSON.stringify(sqCache)); } catch (e) { /* لا شيء */ } };
+        const isSq = u => typeof u === 'string' && u.indexOf('sq:') === 0;
+        const sqGet = u => { const c = sqCache[u.slice(3)]; return c && c.u && (Date.now() - c.t < SQ_TTL) ? c.u : null; };
+        function sqParse(html) {
+            const bad = /surahquran\.com|pinimg|wikipedia|googleapis|gstatic|\.(png|jpe?g|svg|webp|css|js)(\?|$)/i;
+            const all = (html.match(/https?:\/\/[^\s"'<>)\]\\]+/g) || []).filter(x => !bad.test(x));
+            return all.find(x => /radiojar\.com|qurango\.net/i.test(x))
+                || all.find(x => /\.(mp3|aac|m3u8)(\?|$)|\/(stream|live|listen|radio)[\/?]|:\d{4}\/?/i.test(x))
+                || null;
+        }
+        const sqPending = {};
+        function sqResolve(u) {
+            if (!isSq(u)) return Promise.resolve(u);
+            const hit = sqGet(u);
+            if (hit) return Promise.resolve(hit);
+            const slug = u.slice(3);
+            if (sqPending[slug]) return sqPending[slug];
+            sqPending[slug] = fetch('https://surahquran.com/' + slug + '.html', { cache: 'no-store' })
+                .then(r => (r.ok ? r.text() : ''))
+                .then(t => {
+                    const found = sqParse(t || '');
+                    if (found) { sqCache[slug] = { u: found, t: Date.now() }; sqSave(); }
+                    return found;
+                })
+                .catch(() => null)
+                .then(v => { delete sqPending[slug]; return v; });
+            return sqPending[slug];
+        }
+        // تجهيز مسبق هادئ لروابط الإذاعات في التطبيق الأصلي (لا قيود CORS هناك) ليبدأ البث فوراً عند الاختيار
+        setTimeout(() => {
+            const isApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Electron/i.test(navigator.userAgent || '');
+            if (!isApp || NET.offline()) return;
+            let k = 0;
+            const step = () => { if (k >= SQ_STATIONS.length || NET.offline()) return; sqResolve('sq:' + SQ_STATIONS[k++][1]).then(() => setTimeout(step, 400)); };
+            step();
+        }, 6000);
         function liveStart(audio, msg, label, url, autoplay) {
             setupLive(audio, msg, label);
             audio._label = label;
-            audio._live = { list: [url, ...(LIVE_FALLBACKS[url] || [])], i: 0 };
-            audio._liveSet(0, autoplay);
-            if (!autoplay) liveSay(msg, LIVE_MSG.idle);
+            audio._liveUrl = url;
+            const raw = [url, ...(LIVE_FALLBACKS[url] || [])];
+            const req = audio._liveReq = (audio._liveReq || 0) + 1;
+            const go = list => {
+                if (req !== audio._liveReq) return;
+                if (!list.length) {
+                    audio._live = null; audio._failed = true;
+                    liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(label), 'calm');
+                    return;
+                }
+                audio._live = { list, i: 0 };
+                audio._liveSet(0, autoplay);
+                if (!autoplay) liveSay(msg, LIVE_MSG.idle);
+            };
+            const needs = u => isSq(u) || isDyn(u);
+            if (!raw.some(needs)) { go(raw); return; }
+            const cachedOf = u => (isSq(u) ? (sqGet(u) ? [sqGet(u)] : null) : isDyn(u) ? dynGet(u) : [u]);
+            const flat = a => [].concat.apply([], a);
+            const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
+            const caches = raw.map(cachedOf);
+            if (caches.every(Boolean)) { go(uniq(flat(caches))); return; }
+            liveSay(msg, autoplay ? `جاري تجهيز بث «${label}»…` : LIVE_MSG.idle);
+            Promise.all(raw.map(u => (isSq(u) ? sqResolve(u).then(v => (v ? [v] : [])) : isDyn(u) ? dynResolve(u) : Promise.resolve([u]))))
+                .then(lists => go(uniq(flat(lists))));
         }
         const mainPicker = document.getElementById('radio-picker');
         const quranPicker = document.getElementById('quran-live-picker');
@@ -2979,6 +3136,7 @@ html{scroll-behavior:auto!important}
         const ruqyahMsgEl = document.getElementById('ruqyah-status');
         const RUQYAH_STATION = STATIONS.find(s => s.group === 'الرقية الشرعية');
         window.retryLive = (which) => {
+            try { dynClear(which === 'quran' ? quranPicker.value : which === 'ruqyah' ? '' : mainPicker.value); } catch (e) { /* لا شيء */ }
             if (which === 'quran') {
                 liveStart(quranLiveAudioEl, quranLiveMsgEl, labelOf(quranPicker.value), quranPicker.value, true);
             } else if (which === 'ruqyah') {
@@ -6547,7 +6705,7 @@ html{scroll-behavior:auto!important}
             };
         });
 
-        // ---------- مزايا جديدة (10.8.5) ----------
+        // ---------- مزايا جديدة (10.8.7) ----------
         const AR = v => { try { return toArabicDigits(String(v)); } catch { return String(v); } };
         const NUM = (id, d = 0) => { const v = parseFloat(String($(id)?.value ?? '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(',', '.')); return isFinite(v) ? v : d; };
         const FMT = v => AR((Math.round(v * 100) / 100).toLocaleString('en-US'));
@@ -7630,7 +7788,7 @@ function play(){const c=cur();if(!c.url){R.say(m,'ضع رابط البث أول�
 sel.onchange=()=>{cu.classList.toggle('hidden',sel.value!=='c');play()};
 cu.onchange=()=>{localStorage.setItem('noor_radio_custom',cu.value.trim());play()};
 $('rdo-play').onclick=play;
-$('rdo-next').onclick=()=>{if(a._live&&a._live.list.length>1&&a._live.list[0]===cur().url)R.nextMirror(a);else play()};
+$('rdo-next').onclick=()=>{if(a._live&&a._live.list.length>1&&a._liveUrl===cur().url)R.nextMirror(a);else play()};
 prime();
 const open=()=>openTab('radio');window.openRadio=open;
 // بقية الإذاعات/الأصوات تتوقف عند تشغيل هذه
@@ -11011,7 +11169,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.5";
+  const CURRENT_VERSION = "10.8.7";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4";
@@ -11084,6 +11242,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
           window.__noorUpd = function (st, pct) {
             if (st === "downloading") updateBtn.textContent = "جاري التنزيل... " + pct + "%";
             else if (st === "installing") { updateBtn.textContent = "اضغط «تثبيت» في الشاشة التالية"; setTimeout(function () { updateBtn.disabled = false; updateBtn.textContent = "تحديث التطبيق"; }, 8000); }
+            else if (st === "bad_apk") { updateBtn.disabled = false; updateBtn.textContent = "ملف التحديث تالف — فتحنا لك التنزيل من المتصفح"; }
             else if (st === "need_permission") { updateBtn.disabled = false; updateBtn.textContent = "فعّل «السماح بالتثبيت» ثم ارجع واضغط تحديث"; }
             else { updateBtn.disabled = false; updateBtn.textContent = "فشل التنزيل — حاول مرة أخرى"; }
           };
@@ -11119,15 +11278,37 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
     document.body.appendChild(overlay);
   }
 
+  /* إشعار نظام (مرة واحدة لكل إصدار) كي يصل التنبيه حتى لو لم ينتبه المستخدم للنافذة */
+  function notifyUpdate(data) {
+    try {
+      var key = "noor_upd_notified_" + data.latestVersion;
+      if (localStorage.getItem(key)) return;
+      var title = data.title || "حدّث التطبيق الآن";
+      var body = data.message || ("يتوفر إصدار جديد (" + data.latestVersion + ")");
+      var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (LN && LN.schedule) {
+        LN.requestPermissions().catch(function () {}).then(function () {
+          return LN.schedule({ notifications: [{ id: 108600 + Math.floor(Math.random() * 99), title: title, body: body, schedule: { at: new Date(Date.now() + 800) } }] });
+        }).then(function () { localStorage.setItem(key, "1"); }).catch(function () {});
+      } else if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body: body, icon: "icon-192.png" });
+        localStorage.setItem(key, "1");
+      }
+    } catch (e) { /* لا شيء */ }
+  }
+
   let lastCheck = 0;
   function checkForUpdate() {
-    if (Date.now() - lastCheck < 60000) return;
+    if (Date.now() - lastCheck < 15000) return;
     lastCheck = Date.now();
     fetch(VERSION_URL.split("?")[0] + "?t=" + lastCheck, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.latestVersion && compareVersions(data.latestVersion, CURRENT_VERSION) > 0) {
+        var lv = data && (data.latestVersion || data.version);
+        if (lv && compareVersions(lv, CURRENT_VERSION) > 0) {
+          if (!data.latestVersion) data.latestVersion = lv;
           showUpdateModal(data);
+          notifyUpdate(data);
         }
       })
       .catch(() => { lastCheck = 0; });
@@ -11136,6 +11317,8 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
   /* الفحص عند الفتح، وعند الرجوع للتطبيق، وعند عودة الإنترنت */
   window.addEventListener("load", checkForUpdate);
   window.addEventListener("online", checkForUpdate);
+  setTimeout(checkForUpdate, 3000);
+  setInterval(checkForUpdate, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) checkForUpdate();
   });
@@ -11143,9 +11326,9 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 
 <script>
-/* محرك التسميع 10.8.5: «بنت» (محرك الجهاز) أو «بدون إنترنت» (Whisper tiny المكمم ≈45MB) */
+/* محرك التسميع 10.8.7: «بنت» (محرك الجهاز) أو «بدون إنترنت» (Whisper base المضبوط على القرآن — tarteel-ai/whisper-base-ar-quran، مكمَّم int8 ≈102MB) */
 (function(){
-var VER='3.8.1',CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+VER+'/dist/',MODEL='tifa613/itqan-whisper-tiny-ar-quran-onnx',FLAG='noor_asr_quran_1085',MODE='noor_tsm_mode';
+var VER='3.8.1',CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+VER+'/dist/',MODEL='iqbalaesthetic/Basira',FLAG='noor_asr_quran_1086',MODE='noor_tsm_mode';
 var pipeP=null,busyDL=false;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
@@ -11154,79 +11337,178 @@ function ready(){return get(FLAG)==='1'}
 function status(t,c){var s=document.getElementById('tsm-status');if(s){s.textContent=t;s.style.color=c||'#cbd5e1'}}
 /* حذف صامت للحزم القديمة */
 (async function(){try{
- set('noor_asr_pack_v1',null);set('noor_asr_light_1085',null);set('noor_asr_arabic_pack_v1',null);
+ set('noor_asr_pack_v1',null);set('noor_asr_light_1085',null);set('noor_asr_arabic_pack_v1',null);set('noor_asr_quran_1085',null);
  if(window.indexedDB)indexedDB.deleteDatabase('noor_asr_arabic_pack');
  if(window.caches){await caches.delete('noor-asr-arabic-cache');var c=await caches.open('transformers-cache');
   for(const r of await c.keys())if(/Xenova\/whisper-/.test(r.url))await c.delete(r)}
 }catch(e){}})();
+/* 10.8.7: حذف حزمة tiny القديمة (غير الدقيقة) من التخزين بصمت لتوفير المساحة */
+(function(){try{var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};
+ q.onsuccess=function(){var db=q.result;try{var t=db.transaction('f','readwrite'),o=t.objectStore('f'),c=o.openCursor();
+  c.onsuccess=function(){var cu=c.result;if(!cu)return;if(/tifa613/.test(String(cu.key)))cu.delete();cu.continue()};
+  t.oncomplete=function(){db.close()};t.onerror=t.onabort=function(){db.close()}}catch(e){db.close()}}}catch(e){}})();
 /* تخزين النموذج في IndexedDB: يعمل على أندرويد وآيفون (مخطط capacitor:// قد لا يدعم Cache API) */
 function idb(){return new Promise(function(ok,no){var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})}
 function op(m,fn){return idb().then(function(db){return new Promise(function(ok,no){var t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=function(){db.close();ok(r.result)};t.onerror=t.onabort=function(){db.close();no(t.error)}})})}
 var store={
  match:async function(k){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var v=await op('readonly',function(o){return o.get(String(k))});return v?new Response(v):undefined},
  put:async function(k,res){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var b=await res.blob();await op('readwrite',function(o){return o.put(b,String(k))})}};
-async function load(onp){
- if(pipeP)return pipeP;
- pipeP=(async function(){
-  var base=new URL('./vendor/transformers/',location.href).href,mod;
-  try{mod=await import(base+'transformers.min.js')}catch(e){base=CDN;mod=await import(base+'transformers.min.js')}
-  mod.env.allowLocalModels=false;mod.env.useBrowserCache=false;mod.env.useCustomCache=true;mod.env.customCache=store;
-  mod.env.backends.onnx.wasm.wasmPaths=base;mod.env.backends.onnx.wasm.numThreads=1;
-  var f={};
-  return mod.pipeline('automatic-speech-recognition',MODEL,{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm',progress_callback:function(p){
-   if(p.status!=='progress'||!onp)return;f[p.file]=[p.loaded||0,p.total||0];var l=0,t=0;for(var k in f){l+=f[k][0];t+=f[k][1]}if(t)onp(Math.min(99,Math.round(l*100/t)))}});
- })();
- pipeP.catch(function(){pipeP=null});return pipeP;
+/* 10.8.7: المحرك يعمل في Worker منفصل حتى لا يتجمّد التطبيق، مع رجوع تلقائي للتشغيل داخل الصفحة لو لم يدعم الجهاز الـWorker */
+function to16k(all,rate){var out;if(rate===16000)out=all;else{var k=rate/16000,n=Math.floor(all.length/k);out=new Float32Array(n);
+  for(var i=0;i<n;i++){var a=Math.floor(i*k),b=Math.max(a+1,Math.min(all.length,Math.floor((i+1)*k))),sm=0;for(var j=a;j<b;j++)sm+=all[j];out[i]=sm/(b-a)}}
+ var pk=0;for(var m=0;m<out.length;m++){var v=Math.abs(out[m]);if(v>pk)pk=v}
+ if(pk>.005){var g=Math.min(8,.95/pk);if(g>1.05)for(var z=0;z<out.length;z++)out[z]*=g}
+ return out}
+function maxTok(a){return Math.min(128,Math.ceil(a.length/16000*7)+8)}
+function workerMain(){
+ var pipe=null,mod=null;
+ var STORE={
+  op:function(m,fn){return new Promise(function(ok,no){var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};
+   q.onerror=function(){no(q.error)};q.onsuccess=function(){var db=q.result,t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=function(){db.close();ok(r.result)};t.onerror=t.onabort=function(){db.close();no(t.error)}}})},
+  match:async function(k){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var v=await STORE.op('readonly',function(o){return o.get(String(k))});return v?new Response(v):undefined},
+  put:async function(k,res){if(!/^https:\/\/huggingface\.co\//.test(String(k)))return;var b=await res.blob();await STORE.op('readwrite',function(o){return o.put(b,String(k))})}};
+ async function load(m){
+  var base=m.base;
+  try{mod=await import(base+'transformers.min.js')}catch(e){try{base=m.cdn;mod=await import(base+'transformers.min.js')}catch(e2){self.postMessage({t:'err',stage:'boot',msg:String(e2)});return}}
+  try{
+   mod.env.allowLocalModels=false;mod.env.useBrowserCache=false;mod.env.useCustomCache=true;mod.env.customCache=STORE;
+   mod.env.backends.onnx.wasm.wasmPaths=base;
+   mod.env.backends.onnx.wasm.numThreads=self.crossOriginIsolated?Math.max(1,Math.min(4,(self.navigator.hardwareConcurrency||2)-1)):1;
+   var f={};
+   pipe=await mod.pipeline('automatic-speech-recognition',m.model,{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm',progress_callback:function(p){
+    if(p.status!=='progress')return;f[p.file]=[p.loaded||0,p.total||0];var l=0,t=0;for(var k in f){l+=f[k][0];t+=f[k][1]}if(t)self.postMessage({t:'prog',n:Math.min(99,Math.round(l*100/t))})}});
+   self.postMessage({t:'ready'});
+  }catch(e){self.postMessage({t:'err',stage:'model',msg:String(e)})}
+ }
+ self.onmessage=async function(e){var m=e.data;
+  if(m.t==='load')return load(m);
+  if(m.t==='run'){try{
+    var a=to16k(new Float32Array(m.buf),m.rate),r;
+    try{r=await pipe(a,{language:'arabic',task:'transcribe',return_timestamps:false,max_new_tokens:m.mt})}catch(x){r=await pipe(a)}
+    self.postMessage({t:'res',id:m.id,text:(r&&r.text)||''})}catch(x){self.postMessage({t:'res',id:m.id,text:'',err:String(x)})}}};
 }
-function run(p,a){return p(a,{language:'arabic',task:'transcribe'}).catch(function(){return p(a)})}
+var engP=null,progCb=null;
+function startWorker(base){return new Promise(function(ok,no){
+ var w,url;
+ try{url=URL.createObjectURL(new Blob(['var to16k='+to16k.toString()+';('+workerMain.toString()+')()'],{type:'application/javascript'}));w=new Worker(url,{type:'module'})}catch(e){return no({stage:'boot',msg:String(e)})}
+ var jobs={},id=0,done=false;
+ w.onerror=function(ev){if(!done){done=true;no({stage:'boot',msg:String(ev&&ev.message)})}};
+ w.onmessage=function(e){var m=e.data;
+  if(m.t==='prog'){progCb&&progCb(m.n)}
+  else if(m.t==='ready'){done=true;ok({run:function(buf,rate){return new Promise(function(res){var i=++id;jobs[i]=res;var c=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);
+     w.postMessage({t:'run',id:i,buf:c,rate:rate,mt:maxTok(new Float32Array(Math.floor(buf.length*16000/rate)))},[c])})}})}
+  else if(m.t==='err'){if(!done){done=true;no({stage:m.stage,msg:m.msg})}}
+  else if(m.t==='res'){var f=jobs[m.id];delete jobs[m.id];f&&f(m.text||'')}};
+ w.postMessage({t:'load',base:base,cdn:CDN,model:MODEL});
+})}
+/* احتياطي: التشغيل داخل الصفحة (الطريقة القديمة) */
+async function loadMain(onp){
+ var base=new URL('./vendor/transformers/',location.href).href,mod;
+ try{mod=await import(base+'transformers.min.js')}catch(e){base=CDN;mod=await import(base+'transformers.min.js')}
+ mod.env.allowLocalModels=false;mod.env.useBrowserCache=false;mod.env.useCustomCache=true;mod.env.customCache=store;
+ mod.env.backends.onnx.wasm.wasmPaths=base;mod.env.backends.onnx.wasm.numThreads=1;
+ var f={};
+ return mod.pipeline('automatic-speech-recognition',MODEL,{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm',progress_callback:function(p){
+  if(p.status!=='progress'||!onp)return;f[p.file]=[p.loaded||0,p.total||0];var l=0,t=0;for(var k in f){l+=f[k][0];t+=f[k][1]}if(t)onp(Math.min(99,Math.round(l*100/t)))}});
+}
+function engine(onp){
+ if(onp)progCb=onp;
+ if(engP)return engP;
+ engP=(async function(){
+  var base=new URL('./vendor/transformers/',location.href).href;
+  try{return await startWorker(base)}
+  catch(e){
+   if(!e||e.stage!=='boot')throw new Error((e&&e.msg)||'asr');
+   var p=await loadMain(function(n){progCb&&progCb(n)});
+   return {run:function(buf,rate){var a=to16k(buf,rate);return p(a,{language:'arabic',task:'transcribe',return_timestamps:false,max_new_tokens:maxTok(a)}).catch(function(){return p(a)}).then(function(r){return (r&&r.text)||''})}};
+  }})();
+ engP.catch(function(){engP=null});
+ return engP;
+}
 async function download(){
  if(busyDL)return;busyDL=true;paint();
  try{
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-  var p=await load(function(n){status('⏳ تحميل الحزمة الخفيفة '+n+'%','#f59e0b')});
-  status('جاري فحص الحزمة…','#f59e0b');await run(p,new Float32Array(16000));
+  var E=await engine(function(n){status('⏳ تحميل حزمة التسميع الدقيقة '+n+'%','#f59e0b')});
+  status('جاري فحص الحزمة…','#f59e0b');await E.run(new Float32Array(16000),16000);
   set(FLAG,'1');status('✅ الحزمة جاهزة، اضغط «ابدأ التسميع»','#10b981');
- }catch(e){set(FLAG,null);status('تعذّر تحميل الحزمة. تأكد من الإنترنت ومساحة التخزين ثم اضغط زر التحميل مرة أخرى','#ef4444')}
+ }catch(e){set(FLAG,null);engP=null;status('تعذّر تحميل الحزمة. تأكد من الإنترنت ومساحة التخزين ثم اضغط زر التحميل مرة أخرى','#ef4444')}
  busyDL=false;paint();
 }
-function emit(self,text,final){var a=[{transcript:text,confidence:.8}];a.isFinal=final;var i=self._res.length;if(final)self._res.push(a);var r=self._res.slice();if(!final)r.push(a);self.onresult&&self.onresult({resultIndex:i,results:r})}
+function emit(self,text,final,alts){var a=[{transcript:text,confidence:.8}];(alts||[]).forEach(function(x,i){if(i>0&&x&&x!==text)a.push({transcript:x,confidence:.5})});a.isFinal=final;var i=self._res.length;if(final)self._res.push(a);var r=self._res.slice();if(!final)r.push(a);self.onresult&&self.onresult({resultIndex:i,results:r})}
 function fail(self,code){self._run=false;self.onerror&&self.onerror({error:code});self.stop()}
 /* بدون إنترنت */
 function Off(){this._res=[]}
+var WORKLET='class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){var c=i[0]&&i[0][0];if(!c)return true;var k=0;while(k<c.length){var t=Math.min(c.length-k,2048-this.n);this.b.set(c.subarray(k,k+t),this.n);this.n+=t;k+=t;if(this.n===2048){this.port.postMessage(this.b.buffer,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}return true}}registerProcessor("noor-cap",P)';
+function cat(parts,n){var o=new Float32Array(n),k=0;parts.forEach(function(b){o.set(b,k);k+=b.length});return o}
 Off.prototype.start=async function(){
  var s=this;s._run=true;
- if(!ready()){status('حمّل الحزمة الخفيفة أولاً، جاري البدء…','#f59e0b');await download();if(!ready())return fail(s,'network')}
+ if(!ready()){status('حمّل الحزمة الدقيقة أولاً، جاري البدء…','#f59e0b');await download();if(!ready())return fail(s,'network')}
  try{
-  s._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  s._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
   if(!s._run)return s._free();
-  var x=s._ctx=new (window.AudioContext||window.webkitAudioContext)();await x.resume();
-  var src=x.createMediaStreamSource(s._st),pr=x.createScriptProcessor(4096,1,1),rate=x.sampleRate,buf=[],len=0,quiet=0,floor=.004,q=Promise.resolve();
-  function flush(){var all=new Float32Array(len),o=0;buf.forEach(function(b){all.set(b,o);o+=b.length});buf=[];len=0;quiet=0;
-   if(all.length<rate*.4)return;var k=rate/16000,out=new Float32Array(Math.floor(all.length/k));for(var i=0;i<out.length;i++)out[i]=all[Math.floor(i*k)];
-   status('⚙️ جاري التعرّف…','#38bdf8');
-   q=q.then(function(){return load()}).then(function(p){return run(p,out)}).then(function(r){var t=(r.text||'').trim();if(s._run){status('🟢 الميكروفون يسمعك','#10b981');if(t)emit(s,t,true)}}).catch(function(){})}
-  pr.onaudioprocess=function(e){if(!s._run)return;var d=e.inputBuffer.getChannelData(0),sum=0;for(var i=0;i<d.length;i++)sum+=d[i]*d[i];var v=Math.sqrt(sum/d.length);
+  status('⏳ جاري تجهيز المحرك…','#f59e0b');
+  var E=await engine();
+  if(!s._run)return s._free();
+  var AC=window.AudioContext||window.webkitAudioContext,x;
+  try{x=new AC({sampleRate:16000,latencyHint:'interactive'})}catch(e){x=new AC()}
+  s._ctx=x;await x.resume();
+  var rate=x.sampleRate,buf=[],len=0,quiet=0,voiced=0,total=0,floor=.004,pre=[],jobs=[],busy=false;
+  function flush(){var ok=len>=rate*.5&&voiced>=Math.max(2,total*.2),all=ok?cat(buf,len):null;buf=[];len=0;quiet=0;voiced=0;total=0;if(!all)return;jobs.push(all);pump()}
+  function pump(){if(busy||!jobs.length||!s._run)return;
+   var parts=jobs.splice(0,jobs.length),n=0,lim=rate*25;parts.forEach(function(b){n+=b.length});
+   while(n>lim&&parts.length>1)n-=parts.shift().length;
+   var a=parts.length>1?cat(parts,n):parts[0];busy=true;status('⚙️ جاري التعرّف…','#38bdf8');
+   E.run(a,rate).then(function(t){t=(t||'').trim();var w=t.split(/\s+/);if(w.length>6&&new Set(w).size<=Math.ceil(w.length/4))t='';
+    if(s._run){status('🟢 الميكروفون يسمعك','#10b981');if(t)emit(s,t,true)}}).catch(function(){}).then(function(){busy=false;pump()})}
+  function onChunk(d){if(!s._run)return;var sum=0;for(var i=0;i<d.length;i++)sum+=d[i]*d[i];var v=Math.sqrt(sum/d.length);
    var talk=v>Math.max(.008,floor*3);if(!talk)floor=floor*.95+v*.05;
-   if(talk){quiet=0;s.onsoundstart&&s.onsoundstart()}else if(len)quiet+=d.length/rate;
-   if(talk||len){buf.push(new Float32Array(d));len+=d.length;if(quiet>.7||len>rate*10)flush()}};
-  src.connect(pr);pr.connect(x.destination);
+   if(talk){quiet=0;s.onsoundstart&&s.onsoundstart();if(!len){pre.forEach(function(b){buf.push(b);len+=b.length;total++});pre=[]}}else if(len)quiet+=d.length/rate;
+   if(talk||len){buf.push(d);len+=d.length;total++;if(talk)voiced++;if(quiet>.7||len>rate*10)flush()}
+   else{pre.push(d);if(pre.length>4)pre.shift()}}
+  var src=x.createMediaStreamSource(s._st),node=null,sink=x.createGain();sink.gain.value=0;sink.connect(x.destination);
+  if(x.audioWorklet&&window.AudioWorkletNode){try{var u=URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}));await x.audioWorklet.addModule(u);URL.revokeObjectURL(u);
+    node=new AudioWorkletNode(x,'noor-cap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});node.port.onmessage=function(e){onChunk(new Float32Array(e.data))}}catch(e){node=null}}
+  if(!node){node=x.createScriptProcessor(4096,1,1);node.onaudioprocess=function(e){onChunk(new Float32Array(e.inputBuffer.getChannelData(0)))}}
+  src.connect(node);node.connect(sink);s._node=node;
+  status('🟢 الميكروفون يسمعك','#10b981');
   s._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);s.onstart&&s.onstart();
- }catch(e){fail(s,e.name==='NotAllowedError'?'not-allowed':'audio-capture')}
+ }catch(e){fail(s,e&&e.name==='NotAllowedError'?'not-allowed':'audio-capture')}
 };
-Off.prototype._free=function(){clearInterval(this._hb);try{this._st.getTracks().forEach(function(t){t.stop()})}catch(e){}try{this._ctx.close()}catch(e){}this._st=this._ctx=null};
+Off.prototype._free=function(){clearInterval(this._hb);try{this._node&&this._node.disconnect()}catch(e){}this._node=null;try{this._st.getTracks().forEach(function(t){t.stop()})}catch(e){}try{this._ctx.close()}catch(e){}this._st=this._ctx=null};
 Off.prototype.stop=Off.prototype.abort=function(){this._run=false;this._free();var f=this.onend;this.onend=null;f&&f()};
 /* بنت داخل تطبيق أندرويد: محرك النظام عبر الجسر */
 var cur=null;
-function Droid(){this._res=[]}
-Droid.prototype.start=function(){cur=this;this._run=true;var s=this;this._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);window.AndroidSpeech.start()};
-Droid.prototype.stop=Droid.prototype.abort=function(){this._run=false;clearInterval(this._hb);if(cur===this){cur=null;window.AndroidSpeech.stop()}var f=this.onend;this.onend=null;f&&f()};
-window.__noorNativeSpeech=function(type,text){var s=cur;if(!s||!s._run)return;
- if(type==='start')s.onstart&&s.onstart();else if(type==='partial')emit(s,text,false);else if(type==='final')emit(s,text,true);
- else{status(text==='not-allowed'?'اسمح للتطبيق باستخدام الميكروفون ثم اضغط «ابدأ»':'تعذّر محرك الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,text)}};
+function Droid(){this._res=[];this._noRes=0}
+Droid.prototype.start=function(){var s=this,A=window.AndroidSpeech;cur=s;s._run=true;s._noRes=0;s._began=false;
+ function go(){if(!s._run||cur!==s)return;
+  try{
+   if(A.hasAudioPermission&&!A.hasAudioPermission()){status('اسمح للتطبيق باستخدام الميكروفون في النافذة التي ستظهر…','#f59e0b');A.requestAudioPermission();var n=0;
+    (function w(){if(!s._run||cur!==s)return;if(A.hasAudioPermission())return go();if(++n>60){status('لم يُسمح بالميكروفون. فعّله من إعدادات الجهاز ثم أعد المحاولة','#ef4444');return fail(s,'not-allowed')}setTimeout(w,500)})();return}
+   A.start('ar-SA');
+  }catch(e){status('تعذّر تشغيل ميكروفون الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,'audio-capture')}}
+ s._again=function(ms){setTimeout(go,ms||250)};
+ s._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);go()};
+Droid.prototype.stop=Droid.prototype.abort=function(){this._run=false;clearInterval(this._hb);if(cur===this){cur=null;try{window.AndroidSpeech.stop()}catch(e){}}var f=this.onend;this.onend=null;f&&f()};
+/* الجسر الأصلي يرسل أحداث noorSpeechState / noorSpeechResult / noorSpeechError — نربطها هنا بالمحرك */
+window.__noorNativeSpeech=function(type,text,alts){var s=cur;if(!s||!s._run)return;
+ if(type==='start'){if(!s._began){s._began=true;s.onstart&&s.onstart()}return}
+ if(type==='partial'){s._noRes=0;emit(s,text,false,alts);return}
+ if(type==='final'){s._noRes=0;emit(s,text,true,alts);s._again(200);return}
+ var code=String(text||'');
+ if(/^(no_match|speech_timeout|busy|client|network_timeout|audio|unknown)/.test(code)){
+  if(++s._noRes>40){status('لا أسمع صوتاً. تأكد من الميكروفون ثم اضغط «ابدأ»','#f59e0b');return fail(s,'no-speech')}
+  s._again(code==='busy'?700:250);return}
+ if(code==='permission'||code==='permission_required'){status('اسمح للتطبيق باستخدام الميكروفون ثم اضغط «ابدأ»','#ef4444');return fail(s,'not-allowed')}
+ if(code==='network'||code==='server'){status('محرك الجهاز يحتاج إنترنت الآن. اختر «تشغيل بدون إنترنت»','#ef4444');return fail(s,'network')}
+ status('تعذّر محرك الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,code)};
+window.addEventListener('noorSpeechState',function(e){var d=e.detail||{};if(d.type==='start'||d.type==='ready')window.__noorNativeSpeech('start','')});
+window.addEventListener('noorSpeechResult',function(e){var d=e.detail||{};if(d.transcript)window.__noorNativeSpeech(d.isFinal?'final':'partial',d.transcript,d.alternatives)});
+window.addEventListener('noorSpeechError',function(e){var d=e.detail||{};window.__noorNativeSpeech('error',d.code||'unknown')});
 window.__noorPickSR=function(){
  if(mode()==='offline')return Off;
  if(!navigator.onLine){status('لا يوجد إنترنت، اختر «تشغيل بدون إنترنت»','#f59e0b');return Off}
- if(window.AndroidSpeech)return Droid;
+ if(window.AndroidSpeech){var okd=false;try{okd=window.AndroidSpeech.isAvailable()}catch(e){}if(okd)return Droid;status('محرك الجهاز غير متاح، سيُستخدم «بدون إنترنت»','#f59e0b');return Off}
  if(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios')return Off;
  var electron=/Electron/.test(navigator.userAgent);
  return (!electron&&(window.SpeechRecognition||window.webkitSpeechRecognition))||Off;
@@ -11235,12 +11517,12 @@ window.NoorASR={ready:ready,download:download};
 function btn(id,label,fn){var b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=fn;b.style.cssText='flex:1;min-width:140px;padding:10px;border-radius:12px;font-weight:bold;cursor:pointer;border:2px solid #475569;color:#fff;font-family:inherit';return b}
 function pick(m){var p=document.getElementById('tsm-pause');p&&p.click();set(MODE,m);paint();status(m==='online'?'الوضع: تشغيل بـ نت':'الوضع: بدون إنترنت','#38bdf8');if(m==='offline'&&!ready())download()}
 function paint(){['online','offline'].forEach(function(m){var b=document.getElementById('tsm-mode-'+m);if(!b)return;var on=mode()===m;b.style.background=on?'#059669':'#1e293b';b.style.borderColor=on?'#6ee7b7':'#475569';b.setAttribute('aria-pressed',on)});
- var d=document.getElementById('tsm-pack');if(d){d.textContent=ready()?'✅ حزمة بدون إنترنت جاهزة':busyDL?'⏳ جاري التحميل':'⬇️ تحميل الحزمة الخفيفة (≈46MB)';d.disabled=busyDL||ready()}}
+ var d=document.getElementById('tsm-pack');if(d){d.textContent=ready()?'✅ حزمة بدون إنترنت جاهزة':busyDL?'⏳ جاري التحميل':'⬇️ تحميل الحزمة الدقيقة (≈102MB)';d.disabled=busyDL||ready()}}
 function inject(){var st=document.getElementById('tsm-start');if(!st||document.getElementById('tsm-mode-online'))return;
  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px';
  row.append(btn('tsm-mode-online','🌐 تشغيل بـ نت',function(){pick('online')}),btn('tsm-mode-offline','📴 تشغيل بدون إنترنت',function(){pick('offline')}),btn('tsm-pack','',download));
  st.parentNode.before(row);paint()}
-new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
+var _injT=0;new MutationObserver(function(){if(_injT)return;_injT=setTimeout(function(){_injT=0;inject()},400)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
@@ -11332,35 +11614,55 @@ var f=document.createDocumentFragment();t.nodeValue.split(W).forEach(function(x)
 function scan(n){if(n.nodeType===3){if(R.test(n.nodeValue))one(n);return}if(n.nodeType!==1)return;var w=document.createTreeWalker(n,4),x,l=[];while((x=w.nextNode()))if(R.test(x.nodeValue))l.push(x);l.forEach(one)}
 new MutationObserver(function(m){m.forEach(function(r){if(r.type==='characterData')scan(r.target);else r.addedNodes.forEach(scan)})}).observe(document.body,{subtree:true,childList:true,characterData:true});scan(document.body)})();</script>
 <style>.noor-mf,.noor-mf *{font-family:'Amiri Quran','Amiri',serif!important}</style>
-<style id="noor-theme-fix">
-/* ===== إصلاح الوضعين الفاتح والداكن (10.8.5+) ===== */
-html{color-scheme:light}
+<style id="noor-theme-v2">
+/* ===== نظام المظهر الموحّد (10.8.7): فاتح شامل وداكن شامل ===== */
+:root{--t-bg:#f8fafc;--t-surface:#ffffff;--t-surface2:#eef2f7;--t-text:#0f172a;--t-text2:#334155;--t-muted:#64748b;--t-line:#cbd5e1;--t-accent:#92400e;--t-input:#ffffff}
+html.dark{--t-bg:#020617;--t-surface:#0f172a;--t-surface2:#1e293b;--t-text:#f1f5f9;--t-text2:#cbd5e1;--t-muted:#94a3b8;--t-line:#334155;--t-accent:#fbbf24;--t-input:#0b1324}
+html{color-scheme:light;background-color:var(--t-bg)}
 html.dark{color-scheme:dark}
-html:not(.dark) body{color:#0f172a}
-/* صفحة الأذان كانت داكنة دائماً حتى في الوضع الفاتح */
-html:not(.dark) #tab-adhan .ad{color:#0d241d}
-html:not(.dark) #tab-adhan .box{background:#ffffff;border-color:#d97706;box-shadow:0 1px 2px rgba(8,30,24,.06),0 14px 30px -18px rgba(8,40,30,.32)}
-html:not(.dark) #tab-adhan h2,html:not(.dark) #tab-adhan h3{color:#92400e}
-html:not(.dark) #tab-adhan .big{color:#b45309}
-html:not(.dark) #tab-adhan small{color:#475569}
-html:not(.dark) #tab-adhan select,html:not(.dark) #tab-adhan input[type=number]{background:#f8fafc;color:#0d241d;border-color:#d97706}
-html:not(.dark) #tab-adhan .v,html:not(.dark) #tab-adhan .p{background:#f0fdf4;color:#0d241d}
-html:not(.dark) #tab-adhan .v.sel{border-color:#d97706;background:#fffbeb}
-html:not(.dark) #tab-adhan .p.next{outline-color:#d97706}
-html:not(.dark) #tab-adhan button.gold{background:#fbbf24;color:#022c22}
-html:not(.dark) #tab-adhan input[type=file]{color:#0d241d}
-html.dark #tab-adhan input[type=file]{color:#e2e8f0}
-/* ألوان رمادية باهتة جداً على الخلفيات الفاتحة (أرقام الأسماء، جهات البوصلة) */
-html:not(.dark) .text-slate-400{color:#64748b}
-html:not(.dark) .text-slate-300:not([class*="dark:"]):not(.keep){color:#64748b}
-/* عناصر النماذج تتبع المظهر */
-html:not(.dark) input,html:not(.dark) select,html:not(.dark) textarea{color-scheme:light}
-html.dark input,html.dark select,html.dark textarea{color-scheme:dark}
-html:not(.dark) ::placeholder{color:#64748b;opacity:1}
+html.light body{color:var(--t-text)}
+html.dark body{color:var(--t-text)}
+::selection{background:rgba(251,191,36,.45);color:inherit}
+/* حقول النماذج */
+html.light input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),html.light select,html.light textarea{background-color:var(--t-input);color:var(--t-text);border-color:var(--t-line)}
+html.dark input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),html.dark select,html.dark textarea{background-color:var(--t-input);color:var(--t-text);border-color:var(--t-line)}
+html.light select option,html.light select optgroup{background:#fff;color:#0f172a}
+html.dark select option,html.dark select optgroup{background:#0f172a;color:#f1f5f9}
+html.light ::placeholder{color:#64748b;opacity:1}
 html.dark ::placeholder{color:#94a3b8;opacity:1}
-/* لا وميض أبيض عند التحميل */
-html.dark,html.dark body{background-color:#020617}
-html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
+html.light input[type=file]{color:#0f172a}html.dark input[type=file]{color:#e2e8f0}
+/* ===== الفاتح: أسطح داكنة تتحول لأسطح فاتحة ونصوصها تُعكس ===== */
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-black){background-color:var(--t-surface2)!important}
+html.light :is(.bg-slate-900\/80,.bg-slate-900\/70,.bg-slate-800\/60,.bg-slate-800\/70){background-color:rgba(238,242,247,.92)!important}
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-slate-900\/80,.bg-slate-900\/70):is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300),
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-slate-900\/80,.bg-slate-900\/70) :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300):not([class*="bg-"]){color:var(--t-text)}
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-slate-900\/80,.bg-slate-900\/70):is(.text-amber-200,.text-amber-300,.text-brand-amber,.text-amber-400),
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-slate-900\/80,.bg-slate-900\/70) :is(.text-amber-200,.text-amber-300,.text-brand-amber,.text-amber-400):not([class*="bg-"]){color:var(--t-accent)}
+html.light :is(.bg-slate-950,.bg-slate-900,.bg-slate-800) :is(.text-emerald-300,.text-emerald-400){color:#047857}
+html.light .text-slate-400{color:#64748b}
+html.light .text-slate-300:not([class*="dark:"]):not(.keep){color:#64748b}
+/* ===== الداكن: أسطح فاتحة بلا نسخة داكنة تتحول لداكنة ===== */
+html.dark :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-brand-50,.bg-amber-50,.bg-amber-100,.bg-emerald-50,.bg-emerald-100,.bg-rose-50,.bg-rose-100,.bg-\[\#fdfbf7\]):not([class*="dark:bg-"]){background-color:var(--t-surface)!important}
+html.dark :is(.bg-brand-50\/70,.bg-brand-50\/80,.bg-amber-50\/70,.bg-amber-50\/80,.bg-emerald-50\/80,.bg-amber-100\/80):not([class*="dark:bg-"]){background-color:rgba(15,23,42,.88)!important}
+html.dark :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-brand-900,.text-brand-950,.text-emerald-900,.text-emerald-800,.text-amber-900,.text-amber-800):not([class*="dark:text-"]):not([class*="bg-brand-gold"]):not([class*="bg-amber-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]){color:var(--t-text)}
+html.dark :is(.text-slate-600,.text-slate-500,.text-emerald-700,.text-amber-700,.text-rose-700):not([class*="dark:text-"]){color:var(--t-muted)}
+html.dark .border-slate-300:not([class*="dark:border"]),html.dark .border-slate-200:not([class*="dark:border"]){border-color:var(--t-line)}
+/* صفحة الأذان */
+html.light #tab-adhan .ad{color:#0d241d}
+html.light #tab-adhan .box{background:#fff;border-color:#d97706;box-shadow:0 1px 2px rgba(8,30,24,.06),0 14px 30px -18px rgba(8,40,30,.32)}
+html.light #tab-adhan h2,html.light #tab-adhan h3{color:#92400e}
+html.light #tab-adhan .big{color:#b45309}
+html.light #tab-adhan small{color:#475569}
+html.light #tab-adhan .v,html.light #tab-adhan .p{background:#f0fdf4;color:#0d241d}
+html.light #tab-adhan .v.sel{border-color:#d97706;background:#fffbeb}
+html.light #tab-adhan .p.next{outline-color:#d97706}
+html.light #tab-adhan button.gold{background:#fbbf24;color:#022c22}
+/* أشرطة التمرير */
+html.light{scrollbar-color:#94a3b8 #e2e8f0}html.dark{scrollbar-color:#475569 #0f172a}
+/* إصلاح 10.8.7: أزرار وأسطح خضراء داكنة دائماً (بلا لون نص صريح) تبقى نصوصها بيضاء في الفاتح بدل أن ترث لوناً غامقاً */
+html.light :is(.bg-brand-900,.bg-brand-950,.bg-brand-800,.bg-emerald-800,.bg-emerald-900):not([class*="text-"]){color:#fff}
+/* شارات الكهرمان الفاتحة على خلفية فاتحة تصير بنية غامقة */
+html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg-amber-400/"][class*="text-amber-"]{color:#92400e}
 </style>
 <div id="update-box" style="margin:12px 0;padding:12px;border:1px solid #ccc;border-radius:8px;">
   <button id="btn-check-update" type="button" onclick="checkForAppUpdate()">
@@ -11375,7 +11677,7 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.5';
+  const CURRENT_APP_VERSION = '10.8.7';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
@@ -11431,6 +11733,101 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
       if (btn) btn.disabled = false;
     }
   }
+</script>
+<!-- 10.8.7: أُزيل «حارس المظهر» التجريبي لأنه كان يلوّن النصوص بالقوة بناءً على تخمين الخلفية فيُخفي الكلام في الوضع الفاتح؛ التباين الآن يعتمد على قواعد CSS ثابتة (noor-theme-v2) -->
+<script id="noor-back-nav">
+/* 10.8.7: زر الرجوع وسحب الرجوع يرجعان خطوة داخل التطبيق: نافذة مفتوحة ← قائمة ← ملء الشاشة ← القسم السابق ← الرئيسية، وفي الرئيسية يلزم ضغطتان للخروج.
+   النسخة الأصلية (أندرويد) تستدعي window.__noorBack() من MainActivity، والمتصفح يستخدم popstate. */
+(function(){
+  if(window.__noorBack) return;
+  var stack=[],cur='home',skip=false,exitAt=0,leaving=false;
+  var IGNORE=/^(noor-update-overlay|splash-overlay|noor-net-toast|mobile-drawer)$/;
+  function $(id){return document.getElementById(id)}
+  function toast(t){try{window.NoorRadio&&window.NoorRadio.toast&&window.NoorRadio.toast(t,2200)}catch(e){}}
+  function curTab(){var p=document.querySelector('.tab-panel.active');return (p&&p.id)?p.id.replace(/^tab-/,''):cur}
+  function shown(el){
+    try{var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)return false;
+      var r=el.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+  function findOverlay(){
+    var list=[].slice.call(document.querySelectorAll('body > *, [role="dialog"], [id*="overlay" i], [id*="modal" i], [id*="sheet" i], [class*="modal" i], [class*="overlay" i], [class*="sheet" i], [class*="backdrop" i]'));
+    var vw=window.innerWidth,vh=window.innerHeight,best=null,bz=-1,bi=-1;
+    list.forEach(function(el,i){
+      if(!el||el.nodeType!==1)return;
+      if(/^(SCRIPT|STYLE|LINK|NAV|HEADER|MAIN|FOOTER|AUDIO|VIDEO|SELECT|OPTION)$/.test(el.tagName))return;
+      if(el.id&&IGNORE.test(el.id))return;
+      if(el.closest&&el.closest('#noor-update-overlay,#splash-overlay,#mobile-drawer'))return;
+      if(el.classList.contains('tab-panel')||el.querySelector('.tab-panel'))return;
+      if(el.closest&&el.closest('.tab-panel')&&el.id!=='photo-modal')return;
+      var cs=getComputedStyle(el);
+      if(cs.position!=='fixed')return;
+      if(!shown(el))return;
+      if(cs.pointerEvents==='none')return;
+      var r=el.getBoundingClientRect();
+      var vis=Math.min(r.bottom,vh)-Math.max(r.top,0),hor=Math.min(r.right,vw)-Math.max(r.left,0);
+      if(hor<vw*0.6||vis<vh*0.28)return;
+      var z=parseInt(cs.zIndex,10);if(isNaN(z))z=0;
+      if(z<20)return;
+      if(z>bz||(z===bz&&i>bi)){best=el;bz=z;bi=i}
+    });
+    return best;
+  }
+  function closeBtn(el){
+    var b=el.querySelector('[data-close],[aria-label*="close" i],[aria-label*="إغلاق"],[id*="close" i],[class*="close" i],[onclick*="close" i],[onclick*="hide" i]');
+    if(b)return b.closest('button,a,[role="button"]')||b;
+    var all=el.querySelectorAll('button,a,[role="button"]');
+    for(var i=0;i<all.length;i++){
+      var t=(all[i].textContent||'').trim();
+      if(/^(×|✕|✖|x|إغلاق|اغلاق|إلغاء|الغاء|رجوع|تم|لاحقاً|لاحقا|close|cancel)$/i.test(t))return all[i];
+    }
+    var ic=el.querySelector('.fa-xmark,.fa-times,.fa-close');
+    if(ic)return ic.closest('button,a,[role="button"]')||ic;
+    return null;
+  }
+  function closeOverlay(){
+    var t=$('noor-tasmee-overlay');
+    if(t&&shown(t)){var c=$('tsm-close');if(c){c.click();return true}}
+    var o=findOverlay();
+    if(!o)return false;
+    var b=closeBtn(o);
+    if(b){try{b.click();return true}catch(e){}}
+    try{o.classList.add('hidden');o.style.display='none';return true}catch(e){}
+    return false;
+  }
+  function go(n){skip=true;try{window.openTab(n)}catch(e){}skip=false;cur=curTab()||n}
+  function step(){
+    if(closeOverlay())return 'handled';
+    var d=$('mobile-drawer');
+    if(d&&!d.classList.contains('hidden')&&shown(d)){d.classList.add('hidden');return 'handled'}
+    var pg=$('noor-pg');
+    if(pg&&pg.classList.contains('pg-fs')){var f=$('pg-fs');if(f){f.click();return 'handled'}}
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+      return 'handled'}
+    var now=curTab();cur=now;
+    while(stack.length){var p=stack.pop();if(p&&p!==now){go(p);return 'handled'}}
+    if(now!=='home'){go('home');return 'handled'}
+    var t=Date.now();
+    if(t-exitAt<2200){exitAt=0;return 'exit'}
+    exitAt=t;toast('اضغط رجوع مرة أخرى للخروج');
+    return 'confirm';
+  }
+  window.__noorBack=function(){try{return step()}catch(e){return 'x'}};
+  var orig=window.openTab;
+  if(typeof orig==='function'){
+    window.openTab=function(n){
+      if(!skip){var c=curTab();if(n!==c){stack.push(c);if(stack.length>30)stack.shift()}}
+      cur=n;return orig.apply(this,arguments)};
+  }
+  /* المتصفح / PWA: زر الرجوع يصل كـ popstate */
+  try{history.replaceState({noorRoot:1},'');history.pushState({noorGuard:1},'')}catch(e){}
+  window.addEventListener('popstate',function(e){
+    var st=e.state||{};
+    if(leaving||st.noorGuard)return;
+    var r=window.__noorBack();
+    if(r==='exit'){leaving=true;try{history.back()}catch(x){}return}
+    try{history.pushState({noorGuard:1},'')}catch(x){}
+  });
+})();
 </script>
 </body>
 </html>

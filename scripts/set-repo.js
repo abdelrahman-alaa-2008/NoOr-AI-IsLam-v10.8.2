@@ -1,4 +1,4 @@
-// تغيير اسم المستودع في كل الملفات بأمر واحد:  node scripts/set-repo.js NoOr-AI-IsLam-v10.8.5
+// تغيير اسم المستودع في كل الملفات بأمر واحد:  node scripts/set-repo.js NoOr-AI-IsLam-v10.8.7
 const fs=require('fs'),name=process.argv[2];
 if(!/^[\w.-]+$/.test(name||'')){console.error('usage: node scripts/set-repo.js <repo-name>');process.exit(1)}
 const re=/(abdelrahman-alaa-2008(?:\/|\.github\.io\/))NoOr-AI-IsLam[\w.-]*?(?=\.git\b|[\/"'`\s)]|$)/g;

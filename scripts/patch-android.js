@@ -60,7 +60,7 @@ fs.writeFileSync(mf, x);
 const vg = 'android/variables.gradle';
 if (fs.existsSync(vg)) {
   let v = fs.readFileSync(vg, 'utf8');
-  v = v.replace(/minSdkVersion = \d+/, 'minSdkVersion = 29');
+  v = v.replace(/minSdkVersion = \d+/, 'minSdkVersion = 26');
   fs.writeFileSync(vg, v);
 }
 
@@ -69,13 +69,13 @@ if (fs.existsSync(vg)) {
   const bg = 'android/app/build.gradle';
   let g = fs.readFileSync(bg, 'utf8');
   g = g
-    .replace(/versionCode\s+\d+/, 'versionCode 100805')
-    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.5"');
+    .replace(/versionCode\s+\d+/, 'versionCode 100807')
+    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.7"');
   fs.writeFileSync(bg, g);
-  if (!/versionName "10\.8\.5"/.test(g)) {
+  if (!/versionName "10\.8\.7"/.test(g) || !/versionCode 100807/.test(g)) {
     throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
   }
-  console.log('android version -> 10.8.5 (100805)');
+  console.log('android version -> 10.8.7 (100807)');
 }
 
 console.log('android patched');
@@ -150,11 +150,19 @@ console.log('android patched');
     '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="updates" path="updates/" /></paths>\n'
   );
 
-  // 10.8.5: رؤية خدمة التعرّف الصوتي على أندرويد 11+
+  // 10.8.7: رؤية خدمة التعرّف الصوتي على أندرويد 11+
   if (!m.includes('RecognitionService') && m.includes('</manifest>')) {
     m = m.replace(
       '</manifest>',
       '    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>'
+    );
+  }
+
+  // 10.8.7: يسمح للتطبيق برؤية مثبّت الحزم (لمنح إذن قراءة ملف التحديث)
+  if (!m.includes('vnd.android.package-archive') && m.includes('</manifest>')) {
+    m = m.replace(
+      '</manifest>',
+      '    <queries><intent><action android:name=\"android.intent.action.VIEW\" /><data android:mimeType=\"application/vnd.android.package-archive\" /></intent></queries>\n</manifest>'
     );
   }
 

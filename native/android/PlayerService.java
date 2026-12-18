@@ -82,7 +82,8 @@ public class PlayerService extends Service {
                 .addAction(action(android.R.drawable.ic_menu_close_clear_cancel, "إغلاق", "stop"))
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
                 .build();
-        startForeground(7777, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(7777, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        else startForeground(7777, n);
         return START_NOT_STICKY;
     }
 

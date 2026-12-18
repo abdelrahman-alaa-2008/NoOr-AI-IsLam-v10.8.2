@@ -1,7 +1,7 @@
 {
-  "latestVersion": "10.8.5",
+  "latestVersion": "10.8.7",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث 10.8.5: إصلاح الميكروفون في مصحف التسميع، ووضعا «بنت» و«بدون إنترنت»، وحزمة أخف (حوالي 45MB).",
-  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/download/v10.8.5/Noor-Islam-Android.apk",
-  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/tag/v10.8.5"
+  "message": "تحديث 10.8.7: تسميع بدون إنترنت أخف وأسرع (يعمل في خلفية منفصلة بلا تجميد)، ونظام جديد كامل للوضعين الفاتح والداكن يشمل كل أقسام التطبيق.",
+  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/download/v10.8.7/Noor-Islam-Android.apk",
+  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/tag/v10.8.7"
 }

@@ -27,9 +27,9 @@ import java.util.concurrent.atomic.AtomicLong;
 /** تنزيل APK التحديث من داخل التطبيق بسرعة متعددة الاتصالات ثم فتح شاشة التثبيت مباشرة. */
 final class Updater {
     private static volatile boolean busy = false;
-    private static final int THREAD_COUNT = 6;
-    private static final long MIN_MULTIPART_BYTES = 1L * 1024L * 1024L; // 1 MB
-    private static final int BUFFER_SIZE = 131072; // 128 KB
+    private static final int THREAD_COUNT = 8;
+    private static final long MIN_MULTIPART_BYTES = 2L * 1024L * 1024L; // 2 MB
+    private static final int BUFFER_SIZE = 262144; // 256 KB
 
     private Updater() {}
 
@@ -82,8 +82,17 @@ final class Updater {
                     downloadSingleStream(a, url, out);
                 }
 
-                if (out.length() < 1_000_000) {
-                    throw new RuntimeException("file too small");
+                if (!isValidApk(a, out)) {
+                    // ملف تالف أو غير مكتمل: نعيد التنزيل مرة واحدة بالطريقة البسيطة ثم نتحقق ثانية
+                    android.util.Log.w("noor", "apk invalid after first download, retrying");
+                    deleteIfExists(out);
+                    downloadSingleStream(a, url, out);
+                    if (!isValidApk(a, out)) {
+                        deleteIfExists(out);
+                        js(a, "bad_apk", 0);
+                        openInBrowser(a, url);
+                        return;
+                    }
                 }
 
                 js(a, "installing", 100);
@@ -91,6 +100,11 @@ final class Updater {
                 Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setDataAndType(uri, "application/vnd.android.package-archive");
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    for (android.content.pm.ResolveInfo ri : a.getPackageManager().queryIntentActivities(i, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)) {
+                        a.grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
+                } catch (Throwable ignored) {}
                 a.startActivity(i);
             } catch (Throwable t) {
                 android.util.Log.w("noor", "update failed", t);
@@ -100,6 +114,38 @@ final class Updater {
                 busy = false;
             }
         }, "noor-update").start();
+    }
+
+    /** يتتبّع تحويلات HTTP يدوياً (حتى 6) ويعيد الرابط النهائي؛ عند أي فشل يعيد الرابط الأصلي. */
+    private static String resolveFinalUrl(String urlStr) {
+        String cur = urlStr;
+        try {
+            for (int hop = 0; hop < 6; hop++) {
+                HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+                try {
+                    c.setInstanceFollowRedirects(false);
+                    c.setRequestMethod("GET");
+                    c.setConnectTimeout(10000);
+                    c.setReadTimeout(10000);
+                    c.setRequestProperty("Range", "bytes=0-0");
+                    c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+                    c.setRequestProperty("Accept-Encoding", "identity");
+                    int code = c.getResponseCode();
+                    if (code >= 300 && code < 400) {
+                        String loc = c.getHeaderField("Location");
+                        if (loc == null || loc.isEmpty()) return cur;
+                        cur = new URL(new URL(cur), loc).toString();
+                        continue;
+                    }
+                    return cur;
+                } finally {
+                    c.disconnect();
+                }
+            }
+        } catch (Throwable ignored) {
+            return urlStr;
+        }
+        return cur;
     }
 
     /** فحص دعم Range وحجم الملف الكامل عبر HEAD ثم GET مع Range: bytes=0-0 عند الحاجة. */
@@ -113,6 +159,7 @@ final class Updater {
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(20000);
             conn.setRequestProperty("User-Agent", "NoorIslam-Updater");
+            conn.setRequestProperty("Accept-Encoding", "identity");
 
             int code = conn.getResponseCode();
             if (code >= 200 && code < 400) {
@@ -140,6 +187,7 @@ final class Updater {
             rangeConn.setReadTimeout(20000);
             rangeConn.setRequestProperty("Range", "bytes=0-0");
             rangeConn.setRequestProperty("User-Agent", "NoorIslam-Updater");
+            rangeConn.setRequestProperty("Accept-Encoding", "identity");
 
             int code = rangeConn.getResponseCode();
             if (code == HttpURLConnection.HTTP_PARTIAL) {
@@ -233,6 +281,7 @@ final class Updater {
                 c.setReadTimeout(30000);
                 c.setRequestProperty("Range", "bytes=" + start + "-" + end);
                 c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+                c.setRequestProperty("Accept-Encoding", "identity");
 
                 int code = c.getResponseCode();
                 if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) {
@@ -281,6 +330,7 @@ final class Updater {
         c.setConnectTimeout(20000);
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+        c.setRequestProperty("Accept-Encoding", "identity");
         try {
             int code = c.getResponseCode();
             if (code / 100 != 2) throw new RuntimeException("http " + code);
@@ -298,9 +348,46 @@ final class Updater {
                         js(a, "downloading", pct);
                     }
                 }
+                os.flush();
             }
+            if (total > 0 && got != total) throw new RuntimeException("incomplete download " + got + "/" + total);
         } finally {
             c.disconnect();
+        }
+    }
+
+    /** يتحقق أن الملف APK سليم فعلاً (ZIP كامل + AndroidManifest + يقرؤه مُحلّل النظام + نفس اسم الحزمة). */
+    private static boolean isValidApk(Activity a, File f) {
+        try {
+            if (f == null || !f.exists() || f.length() < 1_000_000) return false;
+            try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(f)) {
+                if (z.getEntry("AndroidManifest.xml") == null) return false;
+            }
+            android.content.pm.PackageInfo pi = a.getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (pi == null || !a.getPackageName().equals(pi.packageName)) return false;
+            // لا نفتح المثبّت إلا لو الإصدار أحدث فعلاً، والتوقيع مطابق للتطبيق المثبّت (وإلا يظهر خطأ غامض)
+            long newCode = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            android.content.pm.PackageInfo cur = a.getPackageManager().getPackageInfo(a.getPackageName(), 0);
+            long curCode = Build.VERSION.SDK_INT >= 28 ? cur.getLongVersionCode() : cur.versionCode;
+            if (newCode <= curCode) {
+                android.util.Log.w("noor", "update versionCode not newer: " + newCode + " <= " + curCode);
+                return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.w("noor", "apk validation failed", t);
+            return false;
+        }
+    }
+
+    /** خطة أخيرة: يفتح رابط التنزيل في المتصفح ليُنزَّل الملف ثم يُثبَّت من التنزيلات. */
+    private static void openInBrowser(Activity a, String url) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+        } catch (Throwable t) {
+            android.util.Log.w("noor", "open browser", t);
         }
     }
 
