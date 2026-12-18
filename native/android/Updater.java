@@ -14,6 +14,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
@@ -122,7 +123,12 @@ final class Updater {
     }
 
     private static URL toUrl(String urlStr) {
-        return URI.create(urlStr).toURL();
+        if (urlStr == null || urlStr.trim().isEmpty()) return null;
+        try {
+            return URI.create(urlStr).toURL();
+        } catch (MalformedURLException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** يتتبّع تحويلات HTTP يدوياً (حتى 6) ويعيد الرابط النهائي؛ عند أي فشل يعيد الرابط الأصلي. */
@@ -130,7 +136,9 @@ final class Updater {
         String cur = urlStr;
         try {
             for (int hop = 0; hop < 6; hop++) {
-                HttpURLConnection c = openHttp(toUrl(cur));
+                URL target = toUrl(cur);
+                if (target == null) return cur;
+                HttpURLConnection c = openHttp(target);
                 try {
                     c.setInstanceFollowRedirects(false);
                     c.setRequestMethod("GET");
@@ -161,7 +169,9 @@ final class Updater {
     private static long probeTotalSizeAndRange(String urlStr) {
         HttpURLConnection conn = null;
         try {
-            conn = openHttp(toUrl(urlStr));
+            URL target = toUrl(urlStr);
+            if (target == null) return -1L;
+            conn = openHttp(target);
             conn.setRequestMethod("HEAD");
             conn.setInstanceFollowRedirects(true);
             conn.setConnectTimeout(15000);
@@ -187,7 +197,9 @@ final class Updater {
 
         HttpURLConnection rangeConn = null;
         try {
-            rangeConn = openHttp(toUrl(urlStr));
+            URL target = toUrl(urlStr);
+            if (target == null) return -1L;
+            rangeConn = openHttp(target);
             rangeConn.setRequestMethod("GET");
             rangeConn.setInstanceFollowRedirects(true);
             rangeConn.setConnectTimeout(15000);
@@ -281,7 +293,9 @@ final class Updater {
             HttpURLConnection c = null;
             try {
                 deleteIfExists(partFile);
-                c = openHttp(toUrl(urlStr));
+                URL target = toUrl(urlStr);
+                if (target == null) throw new MalformedURLException("invalid url");
+                c = openHttp(target);
                 c.setInstanceFollowRedirects(true);
                 c.setConnectTimeout(20000);
                 c.setReadTimeout(30000);
@@ -331,7 +345,9 @@ final class Updater {
     }
 
     private static void downloadSingleStream(Activity a, String urlStr, File out) throws Exception {
-        HttpURLConnection c = openHttp(toUrl(urlStr));
+        URL target = toUrl(urlStr);
+        if (target == null) throw new MalformedURLException("invalid url");
+        HttpURLConnection c = openHttp(target);
         c.setInstanceFollowRedirects(true);
         c.setConnectTimeout(20000);
         c.setReadTimeout(30000);
@@ -449,3 +465,30 @@ final class Updater {
         });
     }
 }
+```[cite: 18]
+
+<Steps>
+  <Step subtitle="native/android/Updater.java" title="استبدال محتوى الملف">
+    انسخ الكود الكامل أعلاه داخل `native/android/Updater.java` واحفظ الملف[cite: 18, 25].
+    *Verification:* احتواء الملف على `import java.net.MalformedURLException;` وعدم وجود `URI.create(urlStr).toURL()` خارج دالة `toUrl`[cite: 18].
+  </Step>
+  <Step subtitle="PowerShell" title="رفع التعديل إلى main">
+    نفّذ الأوامر التالية (باستخدام `-f` لأن `native/android` مستثنى في `.gitignore`)[cite: 2, 3, 25]:
+    ```powershell
+    & $gitPath add -f native/android/Updater.java
+    & $gitPath commit -m "Fix MalformedURLException in Updater.java"
+    & $gitPath push
+    ```
+    *Verification:* ظهور `nothing to commit, working tree clean` في `& $gitPath status`[cite: 3].
+  </Step>
+  <Step subtitle="GitHub Actions" title="إعادة تشغيل البناء">
+    افتح تبويب **Actions** وراقب مهمة `android` حتى تكتمل باللون الأخضر وتستكمل `release`[cite: 14, 26].
+    *Verification:* اختفاء خطأ `compileDebugJavaWithJavac` ونجاح `android` و`release`[cite: 12, 14, 26].
+  </Step>
+</Steps>
+
+<ElicitationsGroup message="لو ظهر أي شيء بعد رفع النسخة الكاملة:">
+  <Elicitation label="نفس الخطأ في Actions" query="رفعت Updater.java الكامل ولسه بيظهر نفس خطأ MalformedURLException. أعمل إيه؟"/>
+  <Elicitation label="خطأ جديد في android" query="خطأ Updater اختفى بس مهمة android وقفت على خطأ تاني. أعمل إيه؟"/>
+  <Elicitation label="تحديث التاج v10.8.7" query="أخلي release v10.8.7 يشاور على الـ commit الجديد إزاي؟"/>
+</ElicitationsGroup>
