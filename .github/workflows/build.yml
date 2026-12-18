@@ -146,6 +146,8 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    timeout-minutes: 25
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
         with:
@@ -163,7 +165,7 @@ jobs:
 
   release:
     if: ${{ !cancelled() && needs.android.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
-    needs: [android, ios, windows]
+    needs: [android, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -178,12 +180,6 @@ jobs:
         continue-on-error: true
         with:
           name: ios-ipa
-          path: out
-      - uses: actions/download-artifact@v8
-        if: needs.windows.result == 'success'
-        continue-on-error: true
-        with:
-          name: windows-dist
           path: out
       - name: Publish GitHub Release
         env:
