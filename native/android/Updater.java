@@ -33,11 +33,11 @@ import java.util.zip.ZipFile;
 /** تنزيل APK التحديث من داخل التطبيق والتحقق من سلامته ثم فتح شاشة التثبيت. */
 final class Updater {
     private static volatile boolean busy = false;
-    private static final int BUFFER_SIZE = 262144; // 256 KB
+    private static final int BUFFER_SIZE = 65536; // 64 KB مناسب للشبكات البطيئة
     private static final int CONNECT_TIMEOUT_MS = 30000;
-    private static final int READ_TIMEOUT_MS = 180000;
-    private static final long STALL_TIMEOUT_MS = 90000L;
-    private static final int MAX_DOWNLOAD_ATTEMPTS = 4;
+    private static final int READ_TIMEOUT_MS = 240000; // 4 دقائق للاتصال البطيء
+    private static final long STALL_TIMEOUT_MS = 180000L; // 3 دقائق بدون أي بايت جديد
+    private static final int MAX_DOWNLOAD_ATTEMPTS = 5;
 
     private Updater() {}
 
@@ -73,17 +73,19 @@ final class Updater {
                 }
                 deleteIfExists(out);
 
-                String finalUrl = resolveFinalUrl(url);
+                String resolvedUrl = url;
                 boolean downloadedOk = false;
 
                 for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
-                    String targetUrl = (attempt == 1) ? finalUrl : resolveFinalUrl(finalUrl);
                     try {
                         if (attempt > 1) {
-                            js(a, "retrying", pctFromFile(tempOut));
-                            Thread.sleep(1200L * attempt);
+                            // فقط بعد أول فشل نحاول فك التوجيه مرة واحدة كبديل
+                            if (attempt == 2) {
+                                resolvedUrl = resolveFinalUrl(url);
+                            }
+                            Thread.sleep(Math.min(8000L, 1500L * attempt));
                         }
-                        downloadResumable(a, targetUrl, tempOut);
+                        downloadResumable(a, resolvedUrl, tempOut);
                         if (isValidApk(a, tempOut)) {
                             downloadedOk = true;
                             break;
@@ -124,12 +126,6 @@ final class Updater {
                 busy = false;
             }
         }, "noor-update").start();
-    }
-
-    private static int pctFromFile(File f) {
-        if (f == null || !f.exists() || f.length() <= 0) return 0;
-        long approxTotal = 40L * 1024L * 1024L;
-        return (int) Math.min(95L, (f.length() * 100L) / approxTotal);
     }
 
     private static void installWithIntent(Activity a, File out) {
@@ -287,7 +283,8 @@ final class Updater {
                 throw new RuntimeException("http " + code);
             }
 
-            int last = -1;
+            int lastPct = -1;
+            long lastUiAt = 0L;
             long lastProgressAt = SystemClock.elapsedRealtime();
 
             try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out, append)) {
@@ -296,15 +293,17 @@ final class Updater {
                 while ((n = in.read(buf)) > 0) {
                     os.write(buf, 0, n);
                     got += n;
-                    lastProgressAt = SystemClock.elapsedRealtime();
+                    long now = SystemClock.elapsedRealtime();
+                    lastProgressAt = now;
                     if (total > 0) {
                         int pct = (int) Math.min(99L, (got * 100L) / total);
-                        if (pct != last) {
-                            last = pct;
+                        if (pct != lastPct && (now - lastUiAt >= 1500L || pct - lastPct >= 2)) {
+                            lastPct = pct;
+                            lastUiAt = now;
                             js(a, "downloading", pct);
                         }
                     }
-                    if (SystemClock.elapsedRealtime() - lastProgressAt > STALL_TIMEOUT_MS) {
+                    if (now - lastProgressAt > STALL_TIMEOUT_MS) {
                         throw new RuntimeException("download stalled");
                     }
                 }
@@ -313,6 +312,9 @@ final class Updater {
 
             if (total > 0 && got != total) {
                 throw new RuntimeException("incomplete download " + got + "/" + total);
+            }
+            if (total > 0) {
+                js(a, "downloading", 99);
             }
         } finally {
             c.disconnect();
