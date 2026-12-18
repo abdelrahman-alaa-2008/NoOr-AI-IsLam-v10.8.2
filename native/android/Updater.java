@@ -465,30 +465,3 @@ final class Updater {
         });
     }
 }
-```[cite: 18]
-
-<Steps>
-  <Step subtitle="native/android/Updater.java" title="استبدال محتوى الملف">
-    انسخ الكود الكامل أعلاه داخل `native/android/Updater.java` واحفظ الملف[cite: 18, 25].
-    *Verification:* احتواء الملف على `import java.net.MalformedURLException;` وعدم وجود `URI.create(urlStr).toURL()` خارج دالة `toUrl`[cite: 18].
-  </Step>
-  <Step subtitle="PowerShell" title="رفع التعديل إلى main">
-    نفّذ الأوامر التالية (باستخدام `-f` لأن `native/android` مستثنى في `.gitignore`)[cite: 2, 3, 25]:
-    ```powershell
-    & $gitPath add -f native/android/Updater.java
-    & $gitPath commit -m "Fix MalformedURLException in Updater.java"
-    & $gitPath push
-    ```
-    *Verification:* ظهور `nothing to commit, working tree clean` في `& $gitPath status`[cite: 3].
-  </Step>
-  <Step subtitle="GitHub Actions" title="إعادة تشغيل البناء">
-    افتح تبويب **Actions** وراقب مهمة `android` حتى تكتمل باللون الأخضر وتستكمل `release`[cite: 14, 26].
-    *Verification:* اختفاء خطأ `compileDebugJavaWithJavac` ونجاح `android` و`release`[cite: 12, 14, 26].
-  </Step>
-</Steps>
-
-<ElicitationsGroup message="لو ظهر أي شيء بعد رفع النسخة الكاملة:">
-  <Elicitation label="نفس الخطأ في Actions" query="رفعت Updater.java الكامل ولسه بيظهر نفس خطأ MalformedURLException. أعمل إيه؟"/>
-  <Elicitation label="خطأ جديد في android" query="خطأ Updater اختفى بس مهمة android وقفت على خطأ تاني. أعمل إيه؟"/>
-  <Elicitation label="تحديث التاج v10.8.7" query="أخلي release v10.8.7 يشاور على الـ commit الجديد إزاي؟"/>
-</ElicitationsGroup>
