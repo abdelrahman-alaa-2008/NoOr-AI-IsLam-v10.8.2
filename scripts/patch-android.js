@@ -135,7 +135,7 @@ console.log('android patched');
     );
   }
 
-  const fpAuthority = '${applicationId}.noorfp';
+  const fpAuthority = 'com.noor.islam.noorfp';
   if (!m.includes('.noorfp') && m.includes('</application>')) {
     m = m.replace(
       '</application>',
@@ -150,19 +150,18 @@ console.log('android patched');
     '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="updates" path="updates/" /></paths>\n'
   );
 
-  // 10.8.7: رؤية خدمة التعرّف الصوتي على أندرويد 11+
-  if (!m.includes('RecognitionService') && m.includes('</manifest>')) {
-    m = m.replace(
-      '</manifest>',
-      '    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>'
-    );
+  // 10.8.7: تجميع استعلامات التطبيقات المطلوبة في كتلة <queries> واحدة
+  const queriesToAdd = [];
+  if (!m.includes('RecognitionService')) {
+    queriesToAdd.push('        <intent><action android:name="android.speech.RecognitionService" /></intent>');
   }
-
-  // 10.8.7: يسمح للتطبيق برؤية مثبّت الحزم (لمنح إذن قراءة ملف التحديث)
-  if (!m.includes('vnd.android.package-archive') && m.includes('</manifest>')) {
+  if (!m.includes('vnd.android.package-archive')) {
+    queriesToAdd.push('        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.android.package-archive" /></intent>');
+  }
+  if (queriesToAdd.length > 0 && m.includes('</manifest>')) {
     m = m.replace(
       '</manifest>',
-      '    <queries><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.android.package-archive" /></intent></queries>\n</manifest>'
+      `    <queries>\n${queriesToAdd.join('\n')}\n    </queries>\n</manifest>`
     );
   }
 
