@@ -22,8 +22,8 @@ pb "Add :CFBundleIconName string AppIcon"
 
 if [ -f "$PBX" ]; then
   sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' "$PBX"
-  sed -i '' 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 10.8.7;/g' "$PBX"
-  sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 100807;/g' "$PBX"
+  sed -i '' 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 10.8.8;/g' "$PBX"
+  sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 100808;/g' "$PBX"
   sed -i '' 's/ASSETCATALOG_COMPILER_APPICON_NAME = [^;]*;/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/g' "$PBX"
 fi
 
@@ -31,10 +31,10 @@ if [ -f "ios/App/Podfile" ]; then
   sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" "ios/App/Podfile"
 fi
 
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 10.8.7" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 10.8.7" "$PL"
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion 100807" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 100807" "$PL"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 10.8.8" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 10.8.8" "$PL"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion 100808" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 100808" "$PL"
 
-echo "ios version -> 10.8.7 (100807)"
+echo "ios version -> 10.8.8 (100808)"
 echo "ios patched"
 
 if [ -f "native/sounds/salamat.wav" ]; then

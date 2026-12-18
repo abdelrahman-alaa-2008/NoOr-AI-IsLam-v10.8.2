@@ -41,10 +41,12 @@ jobs:
           mkdir -p ~/.android
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > ~/.android/release.keystore
-            cp ~/.android/release.keystore ~/.android/debug.keystore
             echo "fixed keystore restored"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing - refusing to publish a release with a random signature (updates would fail to install)"
+            exit 1
           else
-            echo "::warning::KEYSTORE_BASE64 secret is missing - the APK signature will change on every build and updates will fail to install"
+            echo "::warning::KEYSTORE_BASE64 secret is missing - the APK signature will change on every build"
           fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Sign and align APK with fixed release keystore
@@ -66,6 +68,19 @@ jobs:
           else
             cp android/app/build/outputs/apk/debug/app-debug.apk Noor-Islam-Android.apk
           fi
+      - name: Verify APK (signature, package, versionCode)
+        run: |
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs Noor-Islam-Android.apk | tee verify.txt
+          "$BUILD_TOOLS/aapt" dump badging Noor-Islam-Android.apk | head -1 | tee badging.txt
+          grep -q "name='com.noor.islam'" badging.txt
+          grep -q "versionCode='100808'" badging.txt
+          grep -q "versionName='10.8.8'" badging.txt
+          echo "### APK" >> "$GITHUB_STEP_SUMMARY"
+          { cat badging.txt; grep -E "Verified using|certificate SHA-256" verify.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check radio streams (non-blocking report)
+        continue-on-error: true
+        run: node scripts/check-radios.js
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
@@ -130,24 +145,29 @@ jobs:
           path: dist/*.exe
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: ${{ !cancelled() && needs.android.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        if: always()
         with:
+          name: android-apk
           path: out
-          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        if: needs.windows.result == 'success'
+        continue-on-error: true
+        with:
+          name: windows-dist
+          path: out
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v10.8.7' }}
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v10.8.8' }}
         run: |
           if gh release view "$RELEASE_TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" out/* -R "$REPO" --clobber
           else
-            gh release create "$RELEASE_TAG" out/* -R "$REPO" --title "$RELEASE_TAG" --generate-notes
+            gh release create "$RELEASE_TAG" out/* -R "$REPO" --title "$RELEASE_TAG" --target "$GITHUB_SHA" --generate-notes
           fi

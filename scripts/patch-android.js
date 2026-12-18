@@ -39,16 +39,20 @@ const add = perms
   .join('\n');
 
 const features = [
-  '    <uses-feature android:name="android.hardware.microphone" android:required="false" />',
-  '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
-  '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />',
-  '    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />'
-].join('\n');
+  'android.hardware.microphone',
+  'android.hardware.camera',
+  'android.hardware.location.gps',
+  'android.hardware.sensor.compass'
+]
+  .filter((f) => !x.includes(`android:name="${f}"`))
+  .map((f) => `    <uses-feature android:name="${f}" android:required="false" />`)
+  .join('\n');
 
-if (add.length > 0 && x.includes('</manifest>')) {
-  x = x.replace('</manifest>', `${add}\n${features}\n</manifest>`);
-} else if (!x.includes('android.hardware.microphone') && x.includes('</manifest>')) {
-  x = x.replace('</manifest>', `${features}\n</manifest>`);
+{
+  const block = [add, features].filter(Boolean).join('\n');
+  if (block && x.includes('</manifest>')) {
+    x = x.replace('</manifest>', `${block}\n</manifest>`);
+  }
 }
 
 if (x.includes('<application') && !x.includes('android:largeHeap="true"')) {
@@ -69,13 +73,13 @@ if (fs.existsSync(vg)) {
   const bg = 'android/app/build.gradle';
   let g = fs.readFileSync(bg, 'utf8');
   g = g
-    .replace(/versionCode\s+\d+/, 'versionCode 100807')
-    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.7"');
+    .replace(/versionCode\s+\d+/, 'versionCode 100808')
+    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.8"');
   fs.writeFileSync(bg, g);
-  if (!/versionName "10\.8\.7"/.test(g) || !/versionCode 100807/.test(g)) {
+  if (!/versionName "10\.8\.8"/.test(g) || !/versionCode 100808/.test(g)) {
     throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
   }
-  console.log('android version -> 10.8.7 (100807)');
+  console.log('android version -> 10.8.8 (100808)');
 }
 
 console.log('android patched');
@@ -138,7 +142,7 @@ console.log('android patched');
   // إزالة أي تعريف سابق متعارض لـ FileProvider خاص بالتحديث قبل الإضافة
   m = m.replace(
     /\s*<provider[^>]*FileProvider[^>]*(?:\/>|>[\s\S]*?<\/provider>)/g,
-    (match) => (match.includes('noorfp') || match.includes('FILE_PROVIDER_PATHS') ? '' : match)
+    (match) => (match.includes('noorfp') ? '' : match)
   );
 
   const fpAuthority = 'com.noor.islam.noorfp';
@@ -156,22 +160,46 @@ console.log('android patched');
     '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="updates" path="updates/" /></paths>\n'
   );
 
-  // 10.8.7: تجميع استعلامات التطبيقات المطلوبة في كتلة <queries> واحدة
-  const queriesToAdd = [];
-  if (!m.includes('RecognitionService')) {
-    queriesToAdd.push('        <intent><action android:name="android.speech.RecognitionService" /></intent>');
-  }
-  if (!m.includes('vnd.android.package-archive')) {
-    queriesToAdd.push('        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.android.package-archive" /></intent>');
-  }
-  if (queriesToAdd.length > 0 && m.includes('</manifest>')) {
-    m = m.replace(
-      '</manifest>',
-      `    <queries>\n${queriesToAdd.join('\n')}\n    </queries>\n</manifest>`
-    );
+  // 10.8.8: كتلة <queries> واحدة فقط — تُدمج الاستعلامات الناقصة داخل الكتلة الموجودة بدل إنشاء كتلة جديدة
+  {
+    const wanted = [
+      ['RecognitionService', '        <intent><action android:name="android.speech.RecognitionService" /></intent>'],
+      ['vnd.android.package-archive', '        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.android.package-archive" /></intent>']
+    ].filter(([key]) => !m.includes(key)).map(([, line]) => line);
+    if (wanted.length > 0) {
+      if (/<queries>/.test(m)) {
+        m = m.replace('</queries>', `${wanted.join('\n')}\n    </queries>`);
+      } else if (m.includes('</manifest>')) {
+        m = m.replace('</manifest>', `    <queries>\n${wanted.join('\n')}\n    </queries>\n</manifest>`);
+      }
+    }
   }
 
   fs.writeFileSync(mf, m);
+
+  // 10.8.8: فحص نهائي — أي تكرار في المانيفست يوقف البناء بدل أن يفشل لاحقاً في Gradle
+  {
+    const count = (re) => (m.match(re) || []).length;
+    const checks = [
+      ['<queries> blocks', count(/<queries>/g), 1],
+      ['noorfp providers', count(/android:authorities="com\.noor\.islam\.noorfp"/g), 1],
+      ['AlarmReceiver', count(/android:name="\.AlarmReceiver"/g), 1],
+      ['BootReceiver', count(/android:name="\.BootReceiver"/g), 1],
+      ['AudioService', count(/android:name="\.AudioService"/g), 1],
+      ['PlayerService', count(/android:name="\.PlayerService"/g), 1],
+      ['REQUEST_INSTALL_PACKAGES', count(/android\.permission\.REQUEST_INSTALL_PACKAGES"/g), 1],
+      ['REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', count(/android\.permission\.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/g), 1],
+      ['largeHeap', count(/android:largeHeap="true"/g), 1]
+    ];
+    const bad = checks.filter(([, got, want]) => got !== want);
+    if (bad.length) {
+      throw new Error('AndroidManifest conflict: ' + bad.map(([n, g, w]) => `${n}=${g} (expected ${w})`).join(', '));
+    }
+    const permNames = (m.match(/<uses-permission[^>]*android:name="([^"]+)"/g) || []).map((t) => t.match(/android:name="([^"]+)"/)[1]);
+    const dup = permNames.filter((n, i) => permNames.indexOf(n) !== i);
+    if (dup.length) throw new Error('Duplicate permissions: ' + [...new Set(dup)].join(', '));
+    console.log('manifest validated (no duplicates)');
+  }
 
   if (fs.existsSync('scripts/extract-audio.js')) {
     execSync('node scripts/extract-audio.js', { stdio: 'inherit' });

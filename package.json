@@ -1,6 +1,6 @@
 {
   "name": "noor-islam",
-  "version": "10.8.7",
+  "version": "10.8.8",
   "description": "نور الإسلام - المنصة الإيمانية الشاملة",
   "author": {
     "name": "Noor Islam",
@@ -52,6 +52,6 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "buildVersion": "10.8.7"
+    "buildVersion": "10.8.8"
   }
 }

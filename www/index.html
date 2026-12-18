@@ -687,7 +687,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.7</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.8</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -1371,7 +1371,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.7</div><script>window.NOOR_APP_VERSION="10.8.7";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.8</div><script>window.NOOR_APP_VERSION="10.8.8";</script>
     </footer>
 
     <script>
@@ -2828,7 +2828,7 @@ html{scroll-behavior:auto!important}
                 ['الشيخ مصطفى إسماعيل', qurango('mustafa_ismail')],
                 ['الشيخ محمود علي البنا', qurango('mahmoud_ali__albanna')],
                 ['الشيخ ياسر الدوسري', qurango('yasser_aldosari')],
-                ['الشيخ ماهر المعيقلي', qurango('maher')],
+                ['الشيخ ماهر المعيقلي', qurango('maher_al_meaqli')],
                 ['الشيخ أحمد العجمي', qurango('ahmad_alajmy')],
                 ['الشيخ إدريس أبكر', qurango('idrees_abkr')]
             ]],
@@ -2915,9 +2915,16 @@ html{scroll-behavior:auto!important}
             audio._tok = 0;
             audio._msg = msg;
             audio._label = label;
-            const clear = () => { clearTimeout(audio._liveTimer); clearTimeout(audio._slowTimer); };
+            const clear = () => { clearTimeout(audio._liveTimer); clearTimeout(audio._slowTimer); clearTimeout(audio._retryT); };
+            // 10.8.8: بعد فشل كل المصادر نعيد الدورة كاملة حتى مرتين (بعد 3 ثم 6 ثوانٍ) بدل التوقف فوراً، وتتوقف الإعادة لو أوقف المستخدم البث أو انقطع الإنترنت
             const fail = () => {
                 clear();
+                if (!NET.offline() && audio._live && audio.getAttribute('src') && (audio._round || 0) < 2) {
+                    audio._round = (audio._round || 0) + 1;
+                    liveSay(msg, `تعذّر الاتصال — إعادة المحاولة (${audio._round} من 2)…`, 'calm');
+                    audio._retryT = setTimeout(() => { if (audio._live) audio._liveSet(0, true); }, audio._round * 3000);
+                    return;
+                }
                 audio._failed = true;
                 liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(audio._label), 'calm');
             };
@@ -2971,7 +2978,8 @@ html{scroll-behavior:auto!important}
                     check();
                 }
             };
-            audio._liveGo = autoplay => audio._liveSet(0, autoplay);
+            audio._liveGo = autoplay => { audio._round = 0; audio._liveSet(0, autoplay); };
+            audio.addEventListener('pause', () => { clearTimeout(audio._retryT); });
             audio.addEventListener('play', () => {
                 if (NET.offline()) { audio._failed = true; liveSay(msg, LIVE_MSG.offline, 'calm'); }
                 arm();
@@ -2979,6 +2987,7 @@ html{scroll-behavior:auto!important}
             });
             audio.addEventListener('playing', () => {
                 clear();
+                audio._round = 0;
                 audio._failed = false;
                 liveSay(msg, `متصل الآن — ${audio._label}`);
             });
@@ -3006,8 +3015,9 @@ html{scroll-behavior:auto!important}
         };
         // إصلاح 10.8.7: روابط احتياطية ثابتة تُستخدم لو تعذّر جلب الروابط الحديثة (لا إنترنت كافٍ أو الدليل لا يردّ)
         const DYN_FALLBACK = {
+            // 10.8.8: روابط رسمية ثابتة (نفس بث إذاعة القرآن الكريم من القاهرة / من السعودية في MP3Quran وsurahquran). تُجرَّب بالترتيب تلقائياً، وكل رابط بدائله على خوادم radiojar نفسها لنفس القناة.
             cairo: ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n0d.radiojar.com/8s5u5tpdtwzuv'],
-            saudi: ['https://stream.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv']
+            saudi: ['https://stream.radiojar.com/4wqre23fytzuv', 'https://stream.radiojar.com/0tpy1h0kxtzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/0tpy1h0kxtzuv', 'https://n11.radiojar.com/0tpy1h0kxtzuv']
         };
         const QURAN_RE = /(قرآن|قران|quran|koran)/i;
         const RB_HOSTS = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
@@ -3039,10 +3049,11 @@ html{scroll-behavior:auto!important}
             }
             return [];
         };
-        const dynGet = u => { const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
+        const dynGet = u => { if (DYN_FALLBACK[u.slice(4)]) return DYN_FALLBACK[u.slice(4)];  const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
         const dynClear = u => { if (isDyn(u)) { delete dynCache[u.slice(4)]; dynSave(); } };
         const dynPending = {};
         function dynResolve(u) {
+            if (DYN_FALLBACK[u.slice(4)]) return Promise.resolve(DYN_FALLBACK[u.slice(4)]);
             const hit = dynGet(u);
             if (hit) return Promise.resolve(hit);
             const key = u.slice(4);
@@ -11169,10 +11180,10 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.7";
+  const CURRENT_VERSION = "10.8.8";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
-  const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4";
+  const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7";
   const isNativeApp0 = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
   const isDesktopApp0 = !!(window.NoorDesktop && window.NoorDesktop.isDesktop) || /Electron/i.test(navigator.userAgent || "");
   const VERSION_URL = ((isNativeApp0 || isDesktopApp0) ? "https://raw.githubusercontent.com/" + GH_REPO + "/main/version.json" : "./version.json") + "?t=" + Date.now();
@@ -11274,6 +11285,20 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
     box.appendChild(titleEl);
     box.appendChild(msgEl);
     box.appendChild(updateBtn);
+
+    /* 10.8.8: «لا أريد التحديث الآن» — يغلق النافذة ويكمل المستخدم استخدام التطبيق بشكل طبيعي (تعود النافذة في الفتح التالي للتطبيق) */
+    const skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.id = "noor-update-skip";
+    skipBtn.textContent = "لا أريد التحديث الآن";
+    skipBtn.style.cssText =
+      "width:100%;margin-top:10px;padding:11px 16px;border:1px solid #d1d5db;border-radius:10px;background:transparent;color:#374151;font-size:14px;font-weight:600;cursor:pointer;";
+    skipBtn.onclick = function () {
+      window.__noorUpdSkipped = String(data.latestVersion);
+      try { sessionStorage.setItem("noor_upd_skip_" + data.latestVersion, "1"); } catch (e) {}
+      overlay.remove();
+    };
+    box.appendChild(skipBtn);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
   }
@@ -11307,6 +11332,9 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
         var lv = data && (data.latestVersion || data.version);
         if (lv && compareVersions(lv, CURRENT_VERSION) > 0) {
           if (!data.latestVersion) data.latestVersion = lv;
+          var skipped = window.__noorUpdSkipped === String(lv);
+          try { skipped = skipped || sessionStorage.getItem("noor_upd_skip_" + lv) === "1"; } catch (e) {}
+          if (skipped) return;
           showUpdateModal(data);
           notifyUpdate(data);
         }
@@ -11677,7 +11705,7 @@ html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.7';
+  const CURRENT_APP_VERSION = '10.8.8';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
