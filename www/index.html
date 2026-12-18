@@ -687,7 +687,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.8</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.9</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -776,7 +776,7 @@ html{scroll-behavior:auto!important}
                             <i class="fas fa-broadcast-tower animate-pulse"></i>
                             <span>البث الإذاعي المباشر</span>
                         </div>
-                        <a href="https://www.maspero.eg/stream/7" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-amber underline hover:text-white">
+                        <a id="radio-official" href="https://www.maspero.eg/stream/7" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-amber underline hover:text-white">
                             البث الرسمي لإذاعة القاهرة (ماسبيرو) ↗
                         </a>
                     </div>
@@ -1371,7 +1371,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.8</div><script>window.NOOR_APP_VERSION="10.8.8";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.9</div><script>window.NOOR_APP_VERSION="10.8.9";</script>
     </footer>
 
     <script>
@@ -2791,7 +2791,6 @@ html{scroll-behavior:auto!important}
         // 10.8.7: باقي الإذاعات من صفحة surahquran.com — يُستخرج رابط البث الحي من صفحة كل إذاعة عند أول تشغيل ثم يُحفظ
         const SQ = slug => ['sq:' + slug];
         const SQ_STATIONS = [
-            ['🇩🇿 إذاعة القرآن الكريم — الجزائر', 'Radio-Quran-Algeria', []],
             ['🇲🇦 إذاعة القرآن الكريم — المغرب (الرباط)', 'Radio-Quran-Morocco', []],
             ['🇶🇦 إذاعة القرآن الكريم — قطر 103.4', 'Radio-Quran-Qatar', []],
             ['🇶🇦 إذاعة القرآن الكريم — قطر 106', 'Radio-Quran-Qatar106', []],
@@ -2815,9 +2814,10 @@ html{scroll-behavior:auto!important}
             ['📖 إذاعة تفسير القرآن الكريم', 'Radio-Quran-Tafseer', qurango('tafseer')]
         ];
         const RADIO_GROUPS = [
-            ['إذاعات القرآن الكريم — مصر والسعودية', [
+            ['إذاعات القرآن الكريم — مصر والسعودية والجزائر', [
                 ['🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين', ['dyn:cairo']],
                 ['🇸🇦 إذاعة القرآن الكريم — السعودية (مكة المكرمة) · للسعوديين', ['dyn:saudi']],
+                ['🇩🇿 إذاعة القرآن الكريم — الجزائر · للجزائريين', ['dyn:algeria', 'sq:Radio-Quran-Algeria']],
                 ['القرآن الكريم — بث متنوع على مدار الساعة', qurango('mix')]
             ]],
             ['إذاعات القرآن الكريم حول العالم (من surahquran.com)', SQ_STATIONS.map(([n, slug, fb]) => [n, SQ(slug).concat(fb)])],
@@ -2884,7 +2884,7 @@ html{scroll-behavior:auto!important}
         const LIVE_MSG = {
             offline: '🌙 لا يوجد اتصال بالإنترنت الآن، والبث المباشر يحتاج إليه. المصحف والأذكار والأذان والتلاوات والصوتيات المحفوظة على جهازك تعمل كالمعتاد.',
             slow: '📶 الاتصال ضعيف قليلاً… نواصل المحاولة بهدوء.',
-            fail: label => `🌙 تعذّر الوصول إلى بث «${label}» الآن، وقد يكون السبب ضعف الإنترنت أو انشغال الخادم. جرّب «إعادة المحاولة» بعد قليل أو اختر إذاعة أخرى — وباقي المحتوى والصوتيات المحلية يعمل كالمعتاد.`,
+            fail: (label, detail) => `🌙 تعذّر الوصول إلى بث «${label}» الآن${detail ? ' — ' + detail : ''}. قد يكون السبب ضعف الإنترنت أو انشغال الخادم. جرّب «إعادة المحاولة» بعد قليل أو اختر إذاعة أخرى — وباقي المحتوى والصوتيات المحلية يعمل كالمعتاد.`,
             back: '🌿 عاد الاتصال بالإنترنت. اضغط «إعادة المحاولة» لمتابعة البث.',
             idle: 'اضغط على زر التشغيل للاستماع للبث المباشر.'
         };
@@ -2915,7 +2915,30 @@ html{scroll-behavior:auto!important}
             audio._tok = 0;
             audio._msg = msg;
             audio._label = label;
-            const clear = () => { clearTimeout(audio._liveTimer); clearTimeout(audio._slowTimer); clearTimeout(audio._retryT); };
+            const clear = () => { clearTimeout(audio._liveTimer); clearTimeout(audio._slowTimer); clearTimeout(audio._retryT); clearTimeout(audio._stallT); };
+            // 10.8.9: تسجيل المصدر الذي جُرّب وسبب فشله باختصار ليظهر للمستخدم
+            const hostOf = u => { try { return new URL(u).hostname; } catch (e) { return String(u || '').slice(0, 40); } };
+            audio._tried = [];
+            audio._note = reason => {
+                const L = audio._live;
+                if (!L) return;
+                const u = L.list[L.i];
+                if (!u) return;
+                audio._tried = audio._tried.filter(x => x.u !== u).concat([{ u, h: hostOf(u), r: reason }]).slice(-6);
+            };
+            audio._detail = () => {
+                const t = audio._tried || [];
+                if (!t.length) return '';
+                const last = t[t.length - 1];
+                return `جُرّب ${t.length} مصدر، آخرها ${last.h}: ${last.r}`;
+            };
+            const errReason = () => {
+                const c = audio.error && audio.error.code;
+                if (c === 2) return 'خطأ شبكة أو حجب من الخادم';
+                if (c === 3) return 'صيغة صوت غير قابلة للفك';
+                if (c === 4) return 'المصدر غير مدعوم أو محجوب (CORS/Referer/محتوى مختلط)';
+                return 'فشل التحميل';
+            };
             // 10.8.8: بعد فشل كل المصادر نعيد الدورة كاملة حتى مرتين (بعد 3 ثم 6 ثوانٍ) بدل التوقف فوراً، وتتوقف الإعادة لو أوقف المستخدم البث أو انقطع الإنترنت
             const fail = () => {
                 clear();
@@ -2926,7 +2949,7 @@ html{scroll-behavior:auto!important}
                     return;
                 }
                 audio._failed = true;
-                liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(audio._label), 'calm');
+                liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(audio._label, audio._detail()), 'calm');
             };
             const next = () => {
                 const L = audio._live;
@@ -2936,7 +2959,7 @@ html{scroll-behavior:auto!important}
             };
             const arm = ms => {
                 clear();
-                audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3 && !next()) fail(); }, ms || 20000);
+                audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3) { audio._note('انتهت المهلة بلا بث'); if (!next()) fail(); } }, ms || 20000);
                 audio._slowTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3) liveSay(msg, LIVE_MSG.slow, 'calm'); }, 4500);
             };
             // فحص سريع للمصدر الحالي: إن لم يردّ نقصّر مهلة الانتظار وننتقل للبديل بدل الانتظار الطويل
@@ -2952,7 +2975,7 @@ html{scroll-behavior:auto!important}
                     if (tok !== audio._tok || L.i !== i || audio.paused || audio.readyState >= 3) return;
                     if (!ok) {
                         clearTimeout(audio._liveTimer);
-                        audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3 && !next()) fail(); }, 3500);
+                        audio._liveTimer = setTimeout(() => { if (!audio.paused && audio.readyState < 3) { audio._note('الخادم لا يردّ'); if (!next()) fail(); } }, 3500);
                         liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.slow, 'calm');
                     } else if (performance.now() - t0 > 2000) {
                         liveSay(msg, LIVE_MSG.slow, 'calm');
@@ -3000,8 +3023,22 @@ html{scroll-behavior:auto!important}
             audio.addEventListener('error', () => {
                 clear();
                 if (!audio.getAttribute('src')) return;
+                audio._note(errReason());
                 if (next()) return;
                 fail();
+            });
+            // 10.8.9: البث المباشر لا ينتهي — لو انتهى أو تجمّد نبدّل المصدر تلقائياً
+            audio.addEventListener('ended', () => {
+                if (audio.paused && !audio._live) return;
+                audio._note('انقطع البث');
+                if (!next()) audio._liveSet(0, true);
+            });
+            audio.addEventListener('stalled', () => {
+                if (audio.paused) return;
+                clearTimeout(audio._stallT);
+                audio._stallT = setTimeout(() => {
+                    if (!audio.paused && audio.readyState < 3) { audio._note('تجمّد البث'); if (!next()) fail(); }
+                }, 10000);
             });
         }
         // ====== 10.8.7: روابط حديثة لإذاعتي القاهرة والسعودية تُجلب مباشرة من دليل MP3Quran الرسمي + Radio Browser (بدل رابط ثابت قد يتعطّل) ======
@@ -3009,14 +3046,24 @@ html{scroll-behavior:auto!important}
         const dynCache = (() => { try { return JSON.parse(localStorage.getItem(DYN_KEY) || '{}'); } catch (e) { return {}; } })();
         const dynSave = () => { try { localStorage.setItem(DYN_KEY, JSON.stringify(dynCache)); } catch (e) { /* لا شيء */ } };
         const isDyn = u => typeof u === 'string' && u.indexOf('dyn:') === 0;
+        // 10.8.9: رابط «البث الرسمي/الموثّق» لكل إذاعة حسب الاختيار (ماسبيرو للقاهرة فقط)
+        const OFFICIAL_LINKS = {
+            'dyn:cairo': { href: 'https://www.maspero.eg/stream/7', label: 'البث الرسمي لإذاعة القاهرة (ماسبيرو) ↗' },
+            'dyn:saudi': { href: 'https://www.mp3quran.net/ar/radio', label: 'دليل الإذاعات الرسمي — MP3Quran (السعودية) ↗' },
+            'dyn:algeria': { href: 'https://surahquran.com/Radio-Quran-Algeria.html', label: 'صفحة بث إذاعة القرآن الكريم — الجزائر ↗' }
+        };
+        const officialFor = url => OFFICIAL_LINKS[url] || null;
         const DYN_DEF = {
             cairo: { mq: /(القاهر|مصر|cairo|egypt)/i, cc: 'EG' },
-            saudi: { mq: /(السعود|مكة|مكه|saudi|makkah|mecca)/i, cc: 'SA' }
+            saudi: { mq: /(السعود|مكة|مكه|saudi|makkah|mecca)/i, cc: 'SA' },
+            // 10.8.9: الجزائر مستقلة بمصادرها (دليل MP3Quran + Radio Browser + صفحة surahquran)
+            algeria: { mq: /(الجزائر|algeria|algerie)/i, cc: 'DZ' }
         };
         // إصلاح 10.8.7: روابط احتياطية ثابتة تُستخدم لو تعذّر جلب الروابط الحديثة (لا إنترنت كافٍ أو الدليل لا يردّ)
         const DYN_FALLBACK = {
             // 10.8.8: روابط رسمية ثابتة (نفس بث إذاعة القرآن الكريم من القاهرة / من السعودية في MP3Quran وsurahquran). تُجرَّب بالترتيب تلقائياً، وكل رابط بدائله على خوادم radiojar نفسها لنفس القناة.
             cairo: ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n0d.radiojar.com/8s5u5tpdtwzuv'],
+            algeria: [],
             saudi: ['https://stream.radiojar.com/4wqre23fytzuv', 'https://stream.radiojar.com/0tpy1h0kxtzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/0tpy1h0kxtzuv', 'https://n11.radiojar.com/0tpy1h0kxtzuv']
         };
         const QURAN_RE = /(قرآن|قران|quran|koran)/i;
@@ -3049,29 +3096,29 @@ html{scroll-behavior:auto!important}
             }
             return [];
         };
-        const dynGet = u => { if (DYN_FALLBACK[u.slice(4)]) return DYN_FALLBACK[u.slice(4)];  const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
+        // 10.8.9: القائمة الثابتة أولاً (تبدأ فوراً) ثم المصادر الديناميكية من MP3Quran/Radio Browser تُضاف كاحتياط — كان الجلب الديناميكي سابقاً لا يُستدعى أبداً
+        const dynStatic = u => DYN_FALLBACK[u.slice(4)] || [];
+        const dynGet = u => { const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
         const dynClear = u => { if (isDyn(u)) { delete dynCache[u.slice(4)]; dynSave(); } };
         const dynPending = {};
+        const mergeUniq = (a, b) => a.concat(b).filter((x, i, arr) => x && arr.indexOf(x) === i);
         function dynResolve(u) {
-            if (DYN_FALLBACK[u.slice(4)]) return Promise.resolve(DYN_FALLBACK[u.slice(4)]);
-            const hit = dynGet(u);
-            if (hit) return Promise.resolve(hit);
-            const key = u.slice(4);
+            const key = u.slice(4), st = dynStatic(u), hit = dynGet(u);
+            if (hit) return Promise.resolve(mergeUniq(st, hit));
             if (dynPending[key]) return dynPending[key];
             dynPending[key] = Promise.all([dynMq(key).catch(() => []), dynRb(key).catch(() => [])])
                 .then(([a, b]) => {
                     const seen = {};
-                    const uniq = a.concat(b.slice(0, 4)).filter(x => /^https?:\/\//i.test(x) && !seen[x] && (seen[x] = 1));
+                    const uniq = a.concat(b.slice(0, 4)).filter(x => /^https?:/i.test(x) && !seen[x] && (seen[x] = 1));
                     uniq.sort((x, y) => (/^https:/i.test(y) ? 1 : 0) - (/^https:/i.test(x) ? 1 : 0));
-                    const fb = (DYN_FALLBACK[key] || []).filter(x => !seen[x]);
-                    if (uniq.length) { dynCache[key] = { u: uniq.concat(fb), t: Date.now() }; dynSave(); return uniq.concat(fb); }
-                    return fb;
+                    if (uniq.length) { dynCache[key] = { u: uniq, t: Date.now() }; dynSave(); }
+                    return mergeUniq(st, uniq);
                 })
                 .then(v => { delete dynPending[key]; return v; });
             return dynPending[key];
         }
         // تجهيز هادئ مسبق ليبدأ البث فوراً عند الضغط
-        setTimeout(() => { if (!NET.offline()) { dynResolve('dyn:cairo'); dynResolve('dyn:saudi'); } }, 4000);
+        setTimeout(() => { if (!NET.offline()) { dynResolve('dyn:cairo'); dynResolve('dyn:saudi'); dynResolve('dyn:algeria'); } }, 4000);
         // ====== 10.8.7: استخراج رابط البث الحي من صفحة الإذاعة في surahquran.com ======
         const SQ_KEY = 'noor_sq_streams_v1', SQ_TTL = 7 * 24 * 3600 * 1000;
         const sqCache = (() => { try { return JSON.parse(localStorage.getItem(SQ_KEY) || '{}'); } catch (e) { return {}; } })();
@@ -3117,11 +3164,15 @@ html{scroll-behavior:auto!important}
             audio._liveUrl = url;
             const raw = [url, ...(LIVE_FALLBACKS[url] || [])];
             const req = audio._liveReq = (audio._liveReq || 0) + 1;
-            const go = list => {
+            const go = list0 => {
                 if (req !== audio._liveReq) return;
+                // 10.8.9: على صفحة https نؤخّر روابط http (محتوى مختلط يُحجب في المتصفح/WebView)
+                const secure = typeof location !== 'undefined' && location.protocol === 'https:';
+                const list = secure ? list0.filter(x => /^https:/i.test(x)).concat(list0.filter(x => !/^https:/i.test(x))) : list0;
+                audio._tried = [];
                 if (!list.length) {
                     audio._live = null; audio._failed = true;
-                    liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(label), 'calm');
+                    liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(label, 'لم يُعثر على أي رابط بث صالح للإذاعة'), 'calm');
                     return;
                 }
                 audio._live = { list, i: 0 };
@@ -3130,11 +3181,26 @@ html{scroll-behavior:auto!important}
             };
             const needs = u => isSq(u) || isDyn(u);
             if (!raw.some(needs)) { go(raw); return; }
-            const cachedOf = u => (isSq(u) ? (sqGet(u) ? [sqGet(u)] : null) : isDyn(u) ? dynGet(u) : [u]);
+            const cachedOf = u => {
+                if (isSq(u)) return sqGet(u) ? [sqGet(u)] : null;
+                if (isDyn(u)) { const l = mergeUniq(dynStatic(u), dynGet(u) || []); return l.length ? l : null; }
+                return [u];
+            };
             const flat = a => [].concat.apply([], a);
             const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
             const caches = raw.map(cachedOf);
-            if (caches.every(Boolean)) { go(uniq(flat(caches))); return; }
+            if (caches.every(Boolean)) {
+                go(uniq(flat(caches)));
+                // احتياط ديناميكي في الخلفية: يُضاف لقائمة المصادر دون قطع البث الجاري
+                raw.filter(isDyn).forEach(u => {
+                    if (dynGet(u)) return;
+                    dynResolve(u).then(full => {
+                        if (req !== audio._liveReq || !audio._live) return;
+                        full.forEach(x => { if (audio._live.list.indexOf(x) < 0) audio._live.list.push(x); });
+                    });
+                });
+                return;
+            }
             liveSay(msg, autoplay ? `جاري تجهيز بث «${label}»…` : LIVE_MSG.idle);
             Promise.all(raw.map(u => (isSq(u) ? sqResolve(u).then(v => (v ? [v] : [])) : isDyn(u) ? dynResolve(u) : Promise.resolve([u]))))
                 .then(lists => go(uniq(flat(lists))));
@@ -3156,7 +3222,14 @@ html{scroll-behavior:auto!important}
                 liveStart(mainRadio, mainRadioMsg, labelOf(mainPicker.value), mainPicker.value, true);
             }
         };
-        window.switchRadioStation = () => retryLive('main');
+        const updOfficial = () => {
+            const el = document.getElementById('radio-official');
+            if (!el) return;
+            const o = officialFor(mainPicker.value);
+            if (o) { el.href = o.href; el.textContent = o.label; el.style.display = ''; } else { el.style.display = 'none'; }
+        };
+        window.switchRadioStation = () => { updOfficial(); retryLive('main'); };
+        updOfficial();
         liveStart(mainRadio, mainRadioMsg, labelOf(mainPicker.value), mainPicker.value, false);
         // الرقية: نجهّز المصدر من الآن ليعمل زر التشغيل الأصلي مباشرة (مع بدائل وفحص وأخطاء هادئة)
         if (ruqyahAudioEl) liveStart(ruqyahAudioEl, ruqyahMsgEl, RUQYAH_STATION.name, RUQYAH_STATION.urls[0], false);
@@ -3169,6 +3242,7 @@ html{scroll-behavior:auto!important}
                 if (L && audio._liveSet) audio._liveSet((L.i + 1) % L.list.length, true);
             },
             say: liveSay,
+            official: officialFor,
             msg: LIVE_MSG,
             toast: noorToast
         };
@@ -7779,7 +7853,6 @@ document.querySelectorAll('[data-tab="mushaf"]').forEach(b=>b.remove());
 (()=>{
 const $=id=>document.getElementById(id);
 const R=window.NoorRadio;
-const OFFICIAL='https://www.maspero.eg/stream/7';
 let custom=localStorage.getItem('noor_radio_custom')||'';
 const groupsHtml=R.groups.map(([g,list])=>`<optgroup label="${g}">${list.map(([n])=>`<option value="${R.stations.findIndex(s=>s.name===n)}">${n}</option>`).join('')}</optgroup>`).join('')+'<optgroup label="خيارات أخرى"><option value="c">رابط بث مخصص…</option></optgroup>';
 const P=document.createElement('section');P.id='tab-radio';P.className='tab-panel';
@@ -7790,12 +7863,13 @@ P.innerHTML=`<div class="max-w-3xl mx-auto p-6 rounded-3xl bg-slate-900 text-whi
 <input id="rdo-custom" type="url" dir="ltr" placeholder="https://... رابط البث (mp3 / aac)" class="hidden w-full p-3 rounded-xl bg-slate-800 border border-brand-gold">
 <audio id="rdo-audio" controls preload="none" class="w-full h-12"></audio>
 <p id="rdo-msg" class="text-xs text-amber-300 font-bold min-h-[1rem]"></p>
-<div class="flex flex-wrap gap-2 justify-center"><button id="rdo-play" class="px-5 py-2.5 rounded-xl bg-brand-gold text-brand-950 font-black cursor-pointer">▶ تشغيل</button><button id="rdo-next" class="px-5 py-2.5 rounded-xl bg-brand-900 border border-brand-gold font-bold cursor-pointer">🔁 مصدر آخر</button><a href="${OFFICIAL}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-brand-900 border border-brand-gold font-bold">البث الرسمي (ماسبيرو) ↗</a></div></div>`;
+<div class="flex flex-wrap gap-2 justify-center"><button id="rdo-play" class="px-5 py-2.5 rounded-xl bg-brand-gold text-brand-950 font-black cursor-pointer">▶ تشغيل</button><button id="rdo-next" class="px-5 py-2.5 rounded-xl bg-brand-900 border border-brand-gold font-bold cursor-pointer">🔁 مصدر آخر</button><a id="rdo-official" href="#" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-brand-900 border border-brand-gold font-bold" style="display:none">البث الرسمي ↗</a></div></div>`;
 document.querySelector('main').appendChild(P);
 const a=$('rdo-audio'),m=$('rdo-msg'),sel=$('rdo-src'),cu=$('rdo-custom');cu.value=custom;
 function cur(){if(sel.value==='c')return{url:cu.value.trim(),label:'الرابط المخصص'};const s=R.stations[+sel.value];return{url:s.urls[0],label:s.name}}
-function prime(){const c=cur();if(c.url)R.liveStart(a,m,c.label,c.url,false);else R.say(m,'ضع رابط البث أولاً')}
-function play(){const c=cur();if(!c.url){R.say(m,'ضع رابط البث أولاً');return}R.liveStart(a,m,c.label,c.url,true)}
+function updOff(){const el=$('rdo-official');if(!el)return;const c=cur();const o=sel.value==='c'?null:R.official(c.url);if(o){el.href=o.href;el.textContent=o.label;el.style.display=''}else{el.style.display='none'}}
+function prime(){updOff();const c=cur();if(c.url)R.liveStart(a,m,c.label,c.url,false);else R.say(m,'ضع رابط البث أولاً')}
+function play(){updOff();const c=cur();if(!c.url){R.say(m,'ضع رابط البث أولاً');return}R.liveStart(a,m,c.label,c.url,true)}
 sel.onchange=()=>{cu.classList.toggle('hidden',sel.value!=='c');play()};
 cu.onchange=()=>{localStorage.setItem('noor_radio_custom',cu.value.trim());play()};
 $('rdo-play').onclick=play;
@@ -11180,7 +11254,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.8";
+  const CURRENT_VERSION = "10.8.9";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7";
@@ -11705,7 +11779,7 @@ html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.8';
+  const CURRENT_APP_VERSION = '10.8.9';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {

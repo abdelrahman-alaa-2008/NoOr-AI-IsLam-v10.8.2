@@ -73,13 +73,13 @@ if (fs.existsSync(vg)) {
   const bg = 'android/app/build.gradle';
   let g = fs.readFileSync(bg, 'utf8');
   g = g
-    .replace(/versionCode\s+\d+/, 'versionCode 100808')
-    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.8"');
+    .replace(/versionCode\s+\d+/, 'versionCode 100809')
+    .replace(/versionName\s+"[^"]*"/, 'versionName "10.8.9"');
   fs.writeFileSync(bg, g);
-  if (!/versionName "10\.8\.8"/.test(g) || !/versionCode 100808/.test(g)) {
+  if (!/versionName "10\.8\.9"/.test(g) || !/versionCode 100809/.test(g)) {
     throw new Error('تعذّر ضبط رقم الإصدار في build.gradle');
   }
-  console.log('android version -> 10.8.8 (100808)');
+  console.log('android version -> 10.8.9 (100809)');
 }
 
 console.log('android patched');

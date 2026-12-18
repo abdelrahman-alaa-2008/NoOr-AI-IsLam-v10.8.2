@@ -1,8 +1,8 @@
 {
-  "version": "10.8.8",
-  "latestVersion": "10.8.8",
+  "version": "10.8.9",
+  "latestVersion": "10.8.9",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث 10.8.8: إصلاح إذاعتي القرآن الكريم المصرية والسعودية (روابط البث الرسمية المباشرة تعمل فوراً بدون انتظار)، وتصحيح رابط إذاعة الشيخ ماهر المعيقلي.",
-  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/download/v10.8.8/Noor-Islam-Android.apk",
-  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/tag/v10.8.8"
+  "message": "تحديث 10.8.9: إذاعات القرآن الكريم (مصر والسعودية والجزائر) بمصادر متعددة وتبديل تلقائي عند الانقطاع، ورابط البث الرسمي يتغير حسب الإذاعة المختارة، ورسائل خطأ أوضح.",
+  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/download/v10.8.9/Noor-Islam-Android.apk",
+  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/tag/v10.8.9"
 }
