@@ -12,6 +12,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.webkit.WebView;
 
@@ -32,7 +33,11 @@ import java.util.zip.ZipFile;
 /** تنزيل APK التحديث من داخل التطبيق والتحقق من سلامته ثم فتح شاشة التثبيت. */
 final class Updater {
     private static volatile boolean busy = false;
-    private static final int BUFFER_SIZE = 262144; // 256 KB
+    private static final int BUFFER_SIZE = 65536; // 64 KB مناسب للشبكات البطيئة
+    private static final int CONNECT_TIMEOUT_MS = 30000;
+    private static final int READ_TIMEOUT_MS = 240000; // 4 دقائق للاتصال البطيء
+    private static final long STALL_TIMEOUT_MS = 180000L; // 3 دقائق بدون أي بايت جديد
+    private static final int MAX_DOWNLOAD_ATTEMPTS = 5;
 
     private Updater() {}
 
@@ -66,30 +71,47 @@ final class Updater {
                 if (!dir.exists() && !dir.mkdirs()) {
                     throw new RuntimeException("cannot create updates dir");
                 }
-                cleanupDir(dir);
+                deleteIfExists(out);
 
-                String finalUrl = resolveFinalUrl(url);
-                downloadSingleStream(a, finalUrl, tempOut);
+                String resolvedUrl = url;
+                boolean downloadedOk = false;
 
-                if (!isValidApk(a, tempOut)) {
-                    android.util.Log.w("noor", "apk invalid after first download, retrying");
-                    deleteIfExists(tempOut);
-                    downloadSingleStream(a, url, tempOut);
-                    if (!isValidApk(a, tempOut)) {
+                for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
+                    try {
+                        if (attempt > 1) {
+                            // فقط بعد أول فشل نحاول فك التوجيه مرة واحدة كبديل
+                            if (attempt == 2) {
+                                resolvedUrl = resolveFinalUrl(url);
+                            }
+                            Thread.sleep(Math.min(8000L, 1500L * attempt));
+                        }
+                        downloadResumable(a, resolvedUrl, tempOut);
+                        if (isValidApk(a, tempOut)) {
+                            downloadedOk = true;
+                            break;
+                        }
+                        android.util.Log.w("noor", "apk invalid after attempt " + attempt);
                         deleteIfExists(tempOut);
-                        js(a, "bad_apk", 0);
-                        openInBrowser(a, url);
-                        return;
+                    } catch (Throwable attemptErr) {
+                        android.util.Log.w("noor", "download attempt " + attempt + " failed", attemptErr);
+                        if (tempOut.exists() && tempOut.length() < 1024) {
+                            deleteIfExists(tempOut);
+                        }
                     }
                 }
 
-                deleteIfExists(out);
+                if (!downloadedOk) {
+                    deleteIfExists(tempOut);
+                    js(a, "bad_apk", 0);
+                    openInBrowser(a, url);
+                    return;
+                }
+
                 if (!moveFile(tempOut, out)) {
                     throw new RuntimeException("failed to move apk into place");
                 }
 
                 js(a, "installing", 100);
-                // 10.8.8: التثبيت عبر PackageInstaller مباشرة (يتفادى خطأ "problem parsing the package" الذي يسببه تمرير رابط content:// لبعض مثبّتات الحزم)، وإن تعذّر نرجع للطريقة القديمة
                 try {
                     installWithSession(a, out);
                 } catch (Throwable st) {
@@ -199,8 +221,8 @@ final class Updater {
                 try {
                     c.setInstanceFollowRedirects(false);
                     c.setRequestMethod("GET");
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(15000);
+                    c.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                    c.setReadTimeout(30000);
                     c.setRequestProperty("Range", "bytes=0-0");
                     c.setRequestProperty("User-Agent", "Mozilla/5.0");
                     c.setRequestProperty("Accept-Encoding", "identity");
@@ -222,36 +244,77 @@ final class Updater {
         return cur;
     }
 
-    private static void downloadSingleStream(Activity a, String urlStr, File out) throws Exception {
+    private static void downloadResumable(Activity a, String urlStr, File out) throws Exception {
         URL target = toUrl(urlStr);
         if (target == null) throw new MalformedURLException("invalid url");
+
+        long existing = out.exists() ? out.length() : 0L;
         HttpURLConnection c = openHttp(target);
         c.setInstanceFollowRedirects(true);
-        c.setConnectTimeout(20000);
-        c.setReadTimeout(60000);
+        c.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        c.setReadTimeout(READ_TIMEOUT_MS);
         c.setRequestProperty("User-Agent", "Mozilla/5.0");
         c.setRequestProperty("Accept-Encoding", "identity");
+        if (existing > 0) {
+            c.setRequestProperty("Range", "bytes=" + existing + "-");
+        }
+
         try {
             int code = c.getResponseCode();
-            if (code / 100 != 2) throw new RuntimeException("http " + code);
-            long total = c.getContentLengthLong(), got = 0;
-            int last = -1;
-            try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
+            boolean append = false;
+            long total = -1L;
+            long got = 0L;
+
+            if (code == HttpURLConnection.HTTP_PARTIAL && existing > 0) {
+                append = true;
+                got = existing;
+                String cr = c.getHeaderField("Content-Range");
+                if (cr != null && cr.contains("/")) {
+                    try {
+                        total = Long.parseLong(cr.substring(cr.indexOf('/') + 1).trim());
+                    } catch (NumberFormatException ignored) {}
+                }
+            } else if (code / 100 == 2) {
+                append = false;
+                existing = 0L;
+                long len = c.getContentLengthLong();
+                total = len > 0 ? len : -1L;
+            } else {
+                throw new RuntimeException("http " + code);
+            }
+
+            int lastPct = -1;
+            long lastUiAt = 0L;
+            long lastProgressAt = SystemClock.elapsedRealtime();
+
+            try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out, append)) {
                 byte[] buf = new byte[BUFFER_SIZE];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     os.write(buf, 0, n);
                     got += n;
-                    int pct = total > 0 ? (int) Math.min(99L, (got * 100L) / total) : 0;
-                    if (pct != last) {
-                        last = pct;
-                        js(a, "downloading", pct);
+                    long now = SystemClock.elapsedRealtime();
+                    lastProgressAt = now;
+                    if (total > 0) {
+                        int pct = (int) Math.min(99L, (got * 100L) / total);
+                        if (pct != lastPct && (now - lastUiAt >= 1500L || pct - lastPct >= 2)) {
+                            lastPct = pct;
+                            lastUiAt = now;
+                            js(a, "downloading", pct);
+                        }
+                    }
+                    if (now - lastProgressAt > STALL_TIMEOUT_MS) {
+                        throw new RuntimeException("download stalled");
                     }
                 }
                 os.flush();
             }
+
             if (total > 0 && got != total) {
                 throw new RuntimeException("incomplete download " + got + "/" + total);
+            }
+            if (total > 0) {
+                js(a, "downloading", 99);
             }
         } finally {
             c.disconnect();
@@ -315,16 +378,6 @@ final class Updater {
 
     private static void deleteIfExists(File f) {
         if (f != null && f.exists()) {
-            //noinspection ResultOfMethodCallIgnored
-            f.delete();
-        }
-    }
-
-    private static void cleanupDir(File dir) {
-        if (dir == null || !dir.exists()) return;
-        File[] files = dir.listFiles();
-        if (files == null) return;
-        for (File f : files) {
             //noinspection ResultOfMethodCallIgnored
             f.delete();
         }

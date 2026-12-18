@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish (e.g. v10.9.0)'
+        required: false
+        default: 'v10.9.0'
 
 permissions:
   contents: write
@@ -74,8 +79,17 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs Noor-Islam-Android.apk | tee verify.txt
           "$BUILD_TOOLS/aapt" dump badging Noor-Islam-Android.apk | head -1 | tee badging.txt
           grep -q "name='com.noor.islam'" badging.txt
-          grep -q "versionCode='100900'" badging.txt
-          grep -q "versionName='10.9.0'" badging.txt
+          TAG_REF="${GITHUB_REF_NAME:-${inputs.release_tag:-v10.9.0}}"
+          TAG_VER="${TAG_REF#v}"
+          if [[ "$TAG_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            IFS='.' read -r MAJ MIN PAT <<< "$TAG_VER"
+            EXPECTED_CODE=$((MAJ * 10000 + MIN * 100 + PAT))
+            grep -q "versionName='${TAG_VER}'" badging.txt
+            grep -q "versionCode='${EXPECTED_CODE}'" badging.txt
+          else
+            grep -q "versionCode='100900'" badging.txt
+            grep -q "versionName='10.9.0'" badging.txt
+          fi
           grep -q "certificate SHA-256" verify.txt
           echo "### APK" >> "$GITHUB_STEP_SUMMARY"
           { cat badging.txt; grep -E "Verified using|certificate SHA-256" verify.txt; } >> "$GITHUB_STEP_SUMMARY"
@@ -175,7 +189,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v10.9.0' }}
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (inputs.release_tag || 'v10.9.0') }}
         run: |
           if gh release view "$RELEASE_TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" out/* -R "$REPO" --clobber
