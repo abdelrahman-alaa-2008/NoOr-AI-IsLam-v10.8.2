@@ -135,8 +135,14 @@ console.log('android patched');
     );
   }
 
+  // إزالة أي تعريف سابق متعارض لـ FileProvider خاص بالتحديث قبل الإضافة
+  m = m.replace(
+    /\s*<provider[^>]*FileProvider[^>]*(?:\/>|>[\s\S]*?<\/provider>)/g,
+    (match) => (match.includes('noorfp') || match.includes('FILE_PROVIDER_PATHS') ? '' : match)
+  );
+
   const fpAuthority = 'com.noor.islam.noorfp';
-  if (!m.includes('.noorfp') && m.includes('</application>')) {
+  if (m.includes('</application>')) {
     m = m.replace(
       '</application>',
       `    <provider android:name="androidx.core.content.FileProvider" android:authorities="${fpAuthority}" android:exported="false" android:grantUriPermissions="true">` +
