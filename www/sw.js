@@ -1,5 +1,5 @@
 /* نور الإسلام — عامل الخدمة v34: عمل بدون إنترنت + إشعارات + قابلية التثبيت */
-const VER='noor-v34';
+const VER='noor-v35';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const API_HOSTS=['api.alquran.cloud','www.mp3quran.net','api.aladhan.com','api.quran.com'];
 const IMG_HOSTS=['upload.wikimedia.org','commons.wikimedia.org'];

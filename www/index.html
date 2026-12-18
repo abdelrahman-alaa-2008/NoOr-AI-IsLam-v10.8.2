@@ -676,7 +676,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.5</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.8.6</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -770,7 +770,7 @@ html{scroll-behavior:auto!important}
                         </a>
                     </div>
                     <select id="radio-picker" onchange="switchRadioStation()" class="w-full p-3 rounded-xl bg-slate-800 border border-brand-gold text-white font-bold">
-                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">إذاعة القرآن الكريم — القاهرة</option>
+                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <audio id="main-radio-audio" controls preload="none" class="w-full h-11 rounded-lg"></audio>
                     <p id="radio-state" class="text-xs text-amber-300 font-semibold min-h-[1rem]"></p>
@@ -818,7 +818,7 @@ html{scroll-behavior:auto!important}
                 <!-- وضع البث المباشر -->
                 <div id="quran-live-bar" class="hidden max-w-2xl mx-auto mb-6 space-y-4">
                     <select id="quran-live-picker" onchange="startQuranStream()" class="w-full p-3.5 rounded-xl border-2 border-brand-gold bg-brand-50 dark:bg-slate-800 font-bold text-center">
-                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">إذاعة القرآن الكريم — القاهرة</option>
+                        <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <div class="p-4 rounded-2xl bg-slate-900 border border-brand-gold text-center">
                         <audio id="quran-live-audio" controls class="w-full h-11 rounded-lg"></audio>
@@ -1360,7 +1360,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.5</div><script>window.NOOR_APP_VERSION="10.8.5";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.8.6</div><script>window.NOOR_APP_VERSION="10.8.6";</script>
     </footer>
 
     <script>
@@ -2782,15 +2782,44 @@ html{scroll-behavior:auto!important}
         bindStreamFeedback(mainRadio, mainRadioMsg, 'الإذاعة المباشرة');
 
         // مصادر احتياطية: لو المصدر الأول وقع أو علّق، ينتقل المشغل تلقائياً للتالي
-        const CAIRO_MIRRORS = ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv'];
+        const CAIRO_MIRRORS = ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n0d.radiojar.com/8s5u5tpdtwzuv'];
         // ====== كتالوج الإذاعات الإسلامية (لكل إذاعة مصدر رئيسي ومصادر بديلة) ======
         const qurango = slug => [`https://qurango.net/radio/${slug}`, `https://backup.qurango.net/radio/${slug}`];
+        // 10.8.6: البث الرسمي للسعودية (مكة المكرمة) كما في surahquran.com مع مرايا radiojar
+        const SAUDI_MIRRORS = ['https://stream.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv'];
+        // 10.8.6: باقي الإذاعات من صفحة surahquran.com — يُستخرج رابط البث الحي من صفحة كل إذاعة عند أول تشغيل ثم يُحفظ
+        const SQ = slug => ['sq:' + slug];
+        const SQ_STATIONS = [
+            ['🇩🇿 إذاعة القرآن الكريم — الجزائر', 'Radio-Quran-Algeria', []],
+            ['🇲🇦 إذاعة القرآن الكريم — المغرب (الرباط)', 'Radio-Quran-Morocco', []],
+            ['🇶🇦 إذاعة القرآن الكريم — قطر 103.4', 'Radio-Quran-Qatar', []],
+            ['🇶🇦 إذاعة القرآن الكريم — قطر 106', 'Radio-Quran-Qatar106', []],
+            ['🇧🇭 إذاعة القرآن الكريم — البحرين', 'Radio-Quran-Bahrain', []],
+            ['🇯🇴 إذاعة القرآن الكريم — الأردن', 'Radio-Quran-Jordan', []],
+            ['🇰🇼 إذاعة القرآن الكريم — الكويت 98.9 FM', 'Radio-Quran-Kuwait', []],
+            ['🇴🇲 إذاعة القرآن الكريم — عُمان (مسقط)', 'Radio-Quran-Oman', []],
+            ['🇵🇰 إذاعة القرآن الكريم — باكستان', 'Radio-Quran-Pakistan', []],
+            ['🇵🇸 إذاعة القرآن الكريم — فلسطين (نابلس)', 'Radio-Quran-Palestine', []],
+            ['🇦🇪 إذاعة الشارقة للقرآن الكريم', 'Radio-Quran-Sharjah', []],
+            ['🇦🇪 إذاعة الرقية الشرعية (الإمارات)', 'Radio-Quran-UAE', qurango('roqiah')],
+            ['🌍 Quran Radio — English', 'Radio-Quran-USA', []],
+            ['📖 قناة السنة النبوية — المدينة المنورة', 'Radio-Quran-noor', []],
+            ['🎧 إذاعة تلاوات خاشعة', 'Radio-Quran-Khashia', []],
+            ['🎧 الإذاعة العامة — تلاوات متنوعة لمختلف القراء', 'Radio-Quran-Mix', qurango('mix')],
+            ['الشيخ عبد الرحمن السديس — إمام الحرم المكي', 'Radio-Quran-Sudais', []],
+            ['الشيخ ياسر الدوسري — إمام الحرم المكي', 'Radio-Quran-Dosari', qurango('yasser_aldosari')],
+            ['الشيخ مشاري العفاسي — تلاوات مرتلة', 'Radio-Quran-Afasi', []],
+            ['الشيخ عبد الباسط عبد الصمد — مجوَّد', 'Radio-Quran-Abdulbasit', qurango('abdulbasit_abdulsamad')],
+            ['📖 إذاعة سورة البقرة — لعدد من القراء', 'Radio-Quran-Baqarah', []],
+            ['📖 إذاعة تفسير القرآن الكريم', 'Radio-Quran-Tafseer', qurango('tafseer')]
+        ];
         const RADIO_GROUPS = [
-            ['إذاعات القرآن الكريم', [
-                ['إذاعة القرآن الكريم — القاهرة', CAIRO_MIRRORS],
-                ['إذاعة القرآن الكريم — السعودية', ['https://stream.radiojar.com/0tpy1h0kxtzuv']],
+            ['إذاعات القرآن الكريم — مصر والسعودية', [
+                ['🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين', CAIRO_MIRRORS],
+                ['🇸🇦 إذاعة القرآن الكريم — السعودية (مكة المكرمة) · للسعوديين', SAUDI_MIRRORS],
                 ['القرآن الكريم — بث متنوع على مدار الساعة', qurango('mix')]
             ]],
+            ['إذاعات القرآن الكريم حول العالم (من surahquran.com)', SQ_STATIONS.map(([n, slug, fb]) => [n, SQ(slug).concat(fb)])],
             ['تلاوات متواصلة لكبار القراء', [
                 ['الشيخ محمد صديق المنشاوي', qurango('mohammed_siddiq_alminshawi')],
                 ['الشيخ محمود خليل الحصري', qurango('mahmoud_khalil_alhussary')],
@@ -2964,12 +2993,66 @@ html{scroll-behavior:auto!important}
                 fail();
             });
         }
+        // ====== 10.8.6: استخراج رابط البث الحي من صفحة الإذاعة في surahquran.com ======
+        const SQ_KEY = 'noor_sq_streams_v1', SQ_TTL = 7 * 24 * 3600 * 1000;
+        const sqCache = (() => { try { return JSON.parse(localStorage.getItem(SQ_KEY) || '{}'); } catch (e) { return {}; } })();
+        const sqSave = () => { try { localStorage.setItem(SQ_KEY, JSON.stringify(sqCache)); } catch (e) { /* لا شيء */ } };
+        const isSq = u => typeof u === 'string' && u.indexOf('sq:') === 0;
+        const sqGet = u => { const c = sqCache[u.slice(3)]; return c && c.u && (Date.now() - c.t < SQ_TTL) ? c.u : null; };
+        function sqParse(html) {
+            const bad = /surahquran\.com|pinimg|wikipedia|googleapis|gstatic|\.(png|jpe?g|svg|webp|css|js)(\?|$)/i;
+            const all = (html.match(/https?:\/\/[^\s"'<>)\]\\]+/g) || []).filter(x => !bad.test(x));
+            return all.find(x => /radiojar\.com|qurango\.net/i.test(x))
+                || all.find(x => /\.(mp3|aac|m3u8)(\?|$)|\/(stream|live|listen|radio)[\/?]|:\d{4}\/?/i.test(x))
+                || null;
+        }
+        const sqPending = {};
+        function sqResolve(u) {
+            if (!isSq(u)) return Promise.resolve(u);
+            const hit = sqGet(u);
+            if (hit) return Promise.resolve(hit);
+            const slug = u.slice(3);
+            if (sqPending[slug]) return sqPending[slug];
+            sqPending[slug] = fetch('https://surahquran.com/' + slug + '.html', { cache: 'no-store' })
+                .then(r => (r.ok ? r.text() : ''))
+                .then(t => {
+                    const found = sqParse(t || '');
+                    if (found) { sqCache[slug] = { u: found, t: Date.now() }; sqSave(); }
+                    return found;
+                })
+                .catch(() => null)
+                .then(v => { delete sqPending[slug]; return v; });
+            return sqPending[slug];
+        }
+        // تجهيز مسبق هادئ لروابط الإذاعات في التطبيق الأصلي (لا قيود CORS هناك) ليبدأ البث فوراً عند الاختيار
+        setTimeout(() => {
+            const isApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Electron/i.test(navigator.userAgent || '');
+            if (!isApp || NET.offline()) return;
+            let k = 0;
+            const step = () => { if (k >= SQ_STATIONS.length || NET.offline()) return; sqResolve('sq:' + SQ_STATIONS[k++][1]).then(() => setTimeout(step, 400)); };
+            step();
+        }, 6000);
         function liveStart(audio, msg, label, url, autoplay) {
             setupLive(audio, msg, label);
             audio._label = label;
-            audio._live = { list: [url, ...(LIVE_FALLBACKS[url] || [])], i: 0 };
-            audio._liveSet(0, autoplay);
-            if (!autoplay) liveSay(msg, LIVE_MSG.idle);
+            const raw = [url, ...(LIVE_FALLBACKS[url] || [])];
+            const req = audio._liveReq = (audio._liveReq || 0) + 1;
+            const go = list => {
+                if (req !== audio._liveReq) return;
+                if (!list.length) {
+                    audio._live = null; audio._failed = true;
+                    liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(label), 'calm');
+                    return;
+                }
+                audio._live = { list, i: 0 };
+                audio._liveSet(0, autoplay);
+                if (!autoplay) liveSay(msg, LIVE_MSG.idle);
+            };
+            if (!raw.some(isSq)) { go(raw); return; }
+            const cached = raw.map(u => (isSq(u) ? sqGet(u) : u)).filter(Boolean);
+            if (raw.filter(isSq).every(u => sqGet(u))) { go(cached); return; }
+            liveSay(msg, autoplay ? `جاري تجهيز بث «${label}»…` : LIVE_MSG.idle);
+            Promise.all(raw.map(u => sqResolve(u))).then(list => go(list.filter(Boolean)));
         }
         const mainPicker = document.getElementById('radio-picker');
         const quranPicker = document.getElementById('quran-live-picker');
@@ -11011,7 +11094,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.8.5";
+  const CURRENT_VERSION = "10.8.6";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4";
@@ -11119,15 +11202,37 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
     document.body.appendChild(overlay);
   }
 
+  /* إشعار نظام (مرة واحدة لكل إصدار) كي يصل التنبيه حتى لو لم ينتبه المستخدم للنافذة */
+  function notifyUpdate(data) {
+    try {
+      var key = "noor_upd_notified_" + data.latestVersion;
+      if (localStorage.getItem(key)) return;
+      var title = data.title || "حدّث التطبيق الآن";
+      var body = data.message || ("يتوفر إصدار جديد (" + data.latestVersion + ")");
+      var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (LN && LN.schedule) {
+        LN.requestPermissions().catch(function () {}).then(function () {
+          return LN.schedule({ notifications: [{ id: 108600 + Math.floor(Math.random() * 99), title: title, body: body, schedule: { at: new Date(Date.now() + 800) } }] });
+        }).then(function () { localStorage.setItem(key, "1"); }).catch(function () {});
+      } else if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body: body, icon: "icon-192.png" });
+        localStorage.setItem(key, "1");
+      }
+    } catch (e) { /* لا شيء */ }
+  }
+
   let lastCheck = 0;
   function checkForUpdate() {
-    if (Date.now() - lastCheck < 60000) return;
+    if (Date.now() - lastCheck < 15000) return;
     lastCheck = Date.now();
     fetch(VERSION_URL.split("?")[0] + "?t=" + lastCheck, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.latestVersion && compareVersions(data.latestVersion, CURRENT_VERSION) > 0) {
+        var lv = data && (data.latestVersion || data.version);
+        if (lv && compareVersions(lv, CURRENT_VERSION) > 0) {
+          if (!data.latestVersion) data.latestVersion = lv;
           showUpdateModal(data);
+          notifyUpdate(data);
         }
       })
       .catch(() => { lastCheck = 0; });
@@ -11136,6 +11241,8 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
   /* الفحص عند الفتح، وعند الرجوع للتطبيق، وعند عودة الإنترنت */
   window.addEventListener("load", checkForUpdate);
   window.addEventListener("online", checkForUpdate);
+  setTimeout(checkForUpdate, 3000);
+  setInterval(checkForUpdate, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) checkForUpdate();
   });
@@ -11143,9 +11250,9 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 
 <script>
-/* محرك التسميع 10.8.5: «بنت» (محرك الجهاز) أو «بدون إنترنت» (Whisper tiny المكمم ≈45MB) */
+/* محرك التسميع 10.8.6: «بنت» (محرك الجهاز) أو «بدون إنترنت» (Whisper base المضبوط على القرآن — tarteel-ai/whisper-base-ar-quran، مكمَّم int8 ≈102MB) */
 (function(){
-var VER='3.8.1',CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+VER+'/dist/',MODEL='tifa613/itqan-whisper-tiny-ar-quran-onnx',FLAG='noor_asr_quran_1085',MODE='noor_tsm_mode';
+var VER='3.8.1',CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+VER+'/dist/',MODEL='iqbalaesthetic/Basira',FLAG='noor_asr_quran_1086',MODE='noor_tsm_mode';
 var pipeP=null,busyDL=false;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
@@ -11154,11 +11261,16 @@ function ready(){return get(FLAG)==='1'}
 function status(t,c){var s=document.getElementById('tsm-status');if(s){s.textContent=t;s.style.color=c||'#cbd5e1'}}
 /* حذف صامت للحزم القديمة */
 (async function(){try{
- set('noor_asr_pack_v1',null);set('noor_asr_light_1085',null);set('noor_asr_arabic_pack_v1',null);
+ set('noor_asr_pack_v1',null);set('noor_asr_light_1085',null);set('noor_asr_arabic_pack_v1',null);set('noor_asr_quran_1085',null);
  if(window.indexedDB)indexedDB.deleteDatabase('noor_asr_arabic_pack');
  if(window.caches){await caches.delete('noor-asr-arabic-cache');var c=await caches.open('transformers-cache');
   for(const r of await c.keys())if(/Xenova\/whisper-/.test(r.url))await c.delete(r)}
 }catch(e){}})();
+/* 10.8.6: حذف حزمة tiny القديمة (غير الدقيقة) من التخزين بصمت لتوفير المساحة */
+(function(){try{var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};
+ q.onsuccess=function(){var db=q.result;try{var t=db.transaction('f','readwrite'),o=t.objectStore('f'),c=o.openCursor();
+  c.onsuccess=function(){var cu=c.result;if(!cu)return;if(/tifa613/.test(String(cu.key)))cu.delete();cu.continue()};
+  t.oncomplete=function(){db.close()};t.onerror=t.onabort=function(){db.close()}}catch(e){db.close()}}}catch(e){}})();
 /* تخزين النموذج في IndexedDB: يعمل على أندرويد وآيفون (مخطط capacitor:// قد لا يدعم Cache API) */
 function idb(){return new Promise(function(ok,no){var q=indexedDB.open('noor_asr_files',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})}
 function op(m,fn){return idb().then(function(db){return new Promise(function(ok,no){var t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=function(){db.close();ok(r.result)};t.onerror=t.onabort=function(){db.close();no(t.error)}})})}
@@ -11178,37 +11290,49 @@ async function load(onp){
  })();
  pipeP.catch(function(){pipeP=null});return pipeP;
 }
-function run(p,a){return p(a,{language:'arabic',task:'transcribe'}).catch(function(){return p(a)})}
+function run(p,a){return p(a,{language:'arabic',task:'transcribe',return_timestamps:false,max_new_tokens:160}).catch(function(){return p(a)})}
 async function download(){
  if(busyDL)return;busyDL=true;paint();
  try{
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-  var p=await load(function(n){status('⏳ تحميل الحزمة الخفيفة '+n+'%','#f59e0b')});
+  var p=await load(function(n){status('⏳ تحميل حزمة التسميع الدقيقة '+n+'%','#f59e0b')});
   status('جاري فحص الحزمة…','#f59e0b');await run(p,new Float32Array(16000));
   set(FLAG,'1');status('✅ الحزمة جاهزة، اضغط «ابدأ التسميع»','#10b981');
  }catch(e){set(FLAG,null);status('تعذّر تحميل الحزمة. تأكد من الإنترنت ومساحة التخزين ثم اضغط زر التحميل مرة أخرى','#ef4444')}
  busyDL=false;paint();
 }
-function emit(self,text,final){var a=[{transcript:text,confidence:.8}];a.isFinal=final;var i=self._res.length;if(final)self._res.push(a);var r=self._res.slice();if(!final)r.push(a);self.onresult&&self.onresult({resultIndex:i,results:r})}
+function emit(self,text,final,alts){var a=[{transcript:text,confidence:.8}];(alts||[]).forEach(function(x,i){if(i>0&&x&&x!==text)a.push({transcript:x,confidence:.5})});a.isFinal=final;var i=self._res.length;if(final)self._res.push(a);var r=self._res.slice();if(!final)r.push(a);self.onresult&&self.onresult({resultIndex:i,results:r})}
 function fail(self,code){self._run=false;self.onerror&&self.onerror({error:code});self.stop()}
 /* بدون إنترنت */
 function Off(){this._res=[]}
 Off.prototype.start=async function(){
  var s=this;s._run=true;
- if(!ready()){status('حمّل الحزمة الخفيفة أولاً، جاري البدء…','#f59e0b');await download();if(!ready())return fail(s,'network')}
+ if(!ready()){status('حمّل الحزمة الدقيقة أولاً، جاري البدء…','#f59e0b');await download();if(!ready())return fail(s,'network')}
  try{
   s._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   if(!s._run)return s._free();
-  var x=s._ctx=new (window.AudioContext||window.webkitAudioContext)();await x.resume();
-  var src=x.createMediaStreamSource(s._st),pr=x.createScriptProcessor(4096,1,1),rate=x.sampleRate,buf=[],len=0,quiet=0,floor=.004,q=Promise.resolve();
+  var AC=window.AudioContext||window.webkitAudioContext,x;
+  try{x=new AC({sampleRate:16000})}catch(e){x=new AC()}
+  s._ctx=x;await x.resume();
+  var src=x.createMediaStreamSource(s._st),pr=x.createScriptProcessor(4096,1,1),rate=x.sampleRate,buf=[],len=0,quiet=0,floor=.004,q=Promise.resolve(),pre=[];
+  /* 10.8.6: إعادة أخذ عيّنات بالمتوسط (بدل الحذف الأعمى الذي يُفسد الصوت) + تضخيم للمستوى الأمثل */
+  function to16k(all){var out;if(rate===16000)out=all;else{var k=rate/16000,n=Math.floor(all.length/k);out=new Float32Array(n);
+    for(var i=0;i<n;i++){var a=Math.floor(i*k),b=Math.max(a+1,Math.min(all.length,Math.floor((i+1)*k))),sm=0;for(var j=a;j<b;j++)sm+=all[j];out[i]=sm/(b-a)}}
+   var pk=0;for(var m=0;m<out.length;m++){var v=Math.abs(out[m]);if(v>pk)pk=v}
+   if(pk>.005){var g=Math.min(8,.95/pk);if(g>1.05)for(var z=0;z<out.length;z++)out[z]*=g}
+   return out}
   function flush(){var all=new Float32Array(len),o=0;buf.forEach(function(b){all.set(b,o);o+=b.length});buf=[];len=0;quiet=0;
-   if(all.length<rate*.4)return;var k=rate/16000,out=new Float32Array(Math.floor(all.length/k));for(var i=0;i<out.length;i++)out[i]=all[Math.floor(i*k)];
+   if(all.length<rate*.6)return;var out=to16k(all);
    status('⚙️ جاري التعرّف…','#38bdf8');
-   q=q.then(function(){return load()}).then(function(p){return run(p,out)}).then(function(r){var t=(r.text||'').trim();if(s._run){status('🟢 الميكروفون يسمعك','#10b981');if(t)emit(s,t,true)}}).catch(function(){})}
+   q=q.then(function(){return load()}).then(function(p){return run(p,out)}).then(function(r){var t=(r.text||'').trim();
+    var w=t.split(/\s+/);if(w.length>6&&new Set(w).size<=Math.ceil(w.length/4))t='';
+    if(s._run){status('🟢 الميكروفون يسمعك','#10b981');if(t)emit(s,t,true)}}).catch(function(){})}
   pr.onaudioprocess=function(e){if(!s._run)return;var d=e.inputBuffer.getChannelData(0),sum=0;for(var i=0;i<d.length;i++)sum+=d[i]*d[i];var v=Math.sqrt(sum/d.length);
    var talk=v>Math.max(.008,floor*3);if(!talk)floor=floor*.95+v*.05;
-   if(talk){quiet=0;s.onsoundstart&&s.onsoundstart()}else if(len)quiet+=d.length/rate;
-   if(talk||len){buf.push(new Float32Array(d));len+=d.length;if(quiet>.7||len>rate*10)flush()}};
+   if(talk){quiet=0;s.onsoundstart&&s.onsoundstart();if(!len){pre.forEach(function(b){buf.push(b);len+=b.length});pre=[]}}else if(len)quiet+=d.length/rate;
+   var c=new Float32Array(d);
+   if(talk||len){buf.push(c);len+=c.length;if(quiet>.8||len>rate*12)flush()}
+   else{pre.push(c);if(pre.length>4)pre.shift()}};
   src.connect(pr);pr.connect(x.destination);
   s._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);s.onstart&&s.onstart();
  }catch(e){fail(s,e.name==='NotAllowedError'?'not-allowed':'audio-capture')}
@@ -11217,16 +11341,36 @@ Off.prototype._free=function(){clearInterval(this._hb);try{this._st.getTracks().
 Off.prototype.stop=Off.prototype.abort=function(){this._run=false;this._free();var f=this.onend;this.onend=null;f&&f()};
 /* بنت داخل تطبيق أندرويد: محرك النظام عبر الجسر */
 var cur=null;
-function Droid(){this._res=[]}
-Droid.prototype.start=function(){cur=this;this._run=true;var s=this;this._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);window.AndroidSpeech.start()};
-Droid.prototype.stop=Droid.prototype.abort=function(){this._run=false;clearInterval(this._hb);if(cur===this){cur=null;window.AndroidSpeech.stop()}var f=this.onend;this.onend=null;f&&f()};
-window.__noorNativeSpeech=function(type,text){var s=cur;if(!s||!s._run)return;
- if(type==='start')s.onstart&&s.onstart();else if(type==='partial')emit(s,text,false);else if(type==='final')emit(s,text,true);
- else{status(text==='not-allowed'?'اسمح للتطبيق باستخدام الميكروفون ثم اضغط «ابدأ»':'تعذّر محرك الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,text)}};
+function Droid(){this._res=[];this._noRes=0}
+Droid.prototype.start=function(){var s=this,A=window.AndroidSpeech;cur=s;s._run=true;s._noRes=0;s._began=false;
+ function go(){if(!s._run||cur!==s)return;
+  try{
+   if(A.hasAudioPermission&&!A.hasAudioPermission()){status('اسمح للتطبيق باستخدام الميكروفون في النافذة التي ستظهر…','#f59e0b');A.requestAudioPermission();var n=0;
+    (function w(){if(!s._run||cur!==s)return;if(A.hasAudioPermission())return go();if(++n>60){status('لم يُسمح بالميكروفون. فعّله من إعدادات الجهاز ثم أعد المحاولة','#ef4444');return fail(s,'not-allowed')}setTimeout(w,500)})();return}
+   A.start('ar-SA');
+  }catch(e){status('تعذّر تشغيل ميكروفون الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,'audio-capture')}}
+ s._again=function(ms){setTimeout(go,ms||250)};
+ s._hb=setInterval(function(){s.onaudiostart&&s.onaudiostart()},1000);go()};
+Droid.prototype.stop=Droid.prototype.abort=function(){this._run=false;clearInterval(this._hb);if(cur===this){cur=null;try{window.AndroidSpeech.stop()}catch(e){}}var f=this.onend;this.onend=null;f&&f()};
+/* الجسر الأصلي يرسل أحداث noorSpeechState / noorSpeechResult / noorSpeechError — نربطها هنا بالمحرك */
+window.__noorNativeSpeech=function(type,text,alts){var s=cur;if(!s||!s._run)return;
+ if(type==='start'){if(!s._began){s._began=true;s.onstart&&s.onstart()}return}
+ if(type==='partial'){s._noRes=0;emit(s,text,false,alts);return}
+ if(type==='final'){s._noRes=0;emit(s,text,true,alts);s._again(200);return}
+ var code=String(text||'');
+ if(/^(no_match|speech_timeout|busy|client|network_timeout|audio|unknown)/.test(code)){
+  if(++s._noRes>40){status('لا أسمع صوتاً. تأكد من الميكروفون ثم اضغط «ابدأ»','#f59e0b');return fail(s,'no-speech')}
+  s._again(code==='busy'?700:250);return}
+ if(code==='permission'||code==='permission_required'){status('اسمح للتطبيق باستخدام الميكروفون ثم اضغط «ابدأ»','#ef4444');return fail(s,'not-allowed')}
+ if(code==='network'||code==='server'){status('محرك الجهاز يحتاج إنترنت الآن. اختر «تشغيل بدون إنترنت»','#ef4444');return fail(s,'network')}
+ status('تعذّر محرك الجهاز. جرّب «تشغيل بدون إنترنت»','#ef4444');fail(s,code)};
+window.addEventListener('noorSpeechState',function(e){var d=e.detail||{};if(d.type==='start'||d.type==='ready')window.__noorNativeSpeech('start','')});
+window.addEventListener('noorSpeechResult',function(e){var d=e.detail||{};if(d.transcript)window.__noorNativeSpeech(d.isFinal?'final':'partial',d.transcript,d.alternatives)});
+window.addEventListener('noorSpeechError',function(e){var d=e.detail||{};window.__noorNativeSpeech('error',d.code||'unknown')});
 window.__noorPickSR=function(){
  if(mode()==='offline')return Off;
  if(!navigator.onLine){status('لا يوجد إنترنت، اختر «تشغيل بدون إنترنت»','#f59e0b');return Off}
- if(window.AndroidSpeech)return Droid;
+ if(window.AndroidSpeech){var okd=false;try{okd=window.AndroidSpeech.isAvailable()}catch(e){}if(okd)return Droid;status('محرك الجهاز غير متاح، سيُستخدم «بدون إنترنت»','#f59e0b');return Off}
  if(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios')return Off;
  var electron=/Electron/.test(navigator.userAgent);
  return (!electron&&(window.SpeechRecognition||window.webkitSpeechRecognition))||Off;
@@ -11235,7 +11379,7 @@ window.NoorASR={ready:ready,download:download};
 function btn(id,label,fn){var b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=fn;b.style.cssText='flex:1;min-width:140px;padding:10px;border-radius:12px;font-weight:bold;cursor:pointer;border:2px solid #475569;color:#fff;font-family:inherit';return b}
 function pick(m){var p=document.getElementById('tsm-pause');p&&p.click();set(MODE,m);paint();status(m==='online'?'الوضع: تشغيل بـ نت':'الوضع: بدون إنترنت','#38bdf8');if(m==='offline'&&!ready())download()}
 function paint(){['online','offline'].forEach(function(m){var b=document.getElementById('tsm-mode-'+m);if(!b)return;var on=mode()===m;b.style.background=on?'#059669':'#1e293b';b.style.borderColor=on?'#6ee7b7':'#475569';b.setAttribute('aria-pressed',on)});
- var d=document.getElementById('tsm-pack');if(d){d.textContent=ready()?'✅ حزمة بدون إنترنت جاهزة':busyDL?'⏳ جاري التحميل':'⬇️ تحميل الحزمة الخفيفة (≈46MB)';d.disabled=busyDL||ready()}}
+ var d=document.getElementById('tsm-pack');if(d){d.textContent=ready()?'✅ حزمة بدون إنترنت جاهزة':busyDL?'⏳ جاري التحميل':'⬇️ تحميل الحزمة الدقيقة (≈102MB)';d.disabled=busyDL||ready()}}
 function inject(){var st=document.getElementById('tsm-start');if(!st||document.getElementById('tsm-mode-online'))return;
  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px';
  row.append(btn('tsm-mode-online','🌐 تشغيل بـ نت',function(){pick('online')}),btn('tsm-mode-offline','📴 تشغيل بدون إنترنت',function(){pick('offline')}),btn('tsm-pack','',download));
@@ -11375,7 +11519,7 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.8.5';
+  const CURRENT_APP_VERSION = '10.8.6';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
@@ -11431,6 +11575,33 @@ html:not(.dark),html:not(.dark) body{background-color:#f8fafc}
       if (btn) btn.disabled = false;
     }
   }
+</script>
+<script id="noor-back-nav">
+/* 10.8.6: زر الرجوع يرجع خطوة داخل التطبيق (النافذة المفتوحة ثم القسم السابق ثم الرئيسية) ولا يُخرج المستخدم منه */
+(function(){
+  var cur='home',skip=false,ovWas=false;
+  function ov(){var o=document.getElementById('noor-tasmee-overlay');return !!(o&&o.style.display!=='none')}
+  function toast(t){try{window.NoorRadio&&window.NoorRadio.toast&&window.NoorRadio.toast(t,2500)}catch(e){}}
+  function go(n){skip=true;try{window.openTab(n)}catch(e){}skip=false;cur=n}
+  try{history.replaceState({noorTab:'home',root:1},'');history.pushState({noorGuard:1},'')}catch(e){}
+  var orig=window.openTab;
+  if(typeof orig!=='function')return;
+  window.openTab=function(n){
+    if(!skip&&n!==cur){try{history.pushState({noorTab:n},'')}catch(e){}}
+    cur=n;return orig.apply(this,arguments)};
+  window.addEventListener('popstate',function(e){
+    var st=e.state||{};
+    if(ov()){var c=document.getElementById('tsm-close');if(c)c.click();return}
+    if(st.noorTab){if(st.noorTab!==cur)go(st.noorTab);return}
+    if(st.noorGuard){if(cur!=='home')go('home');return}
+    if(st.root){try{history.pushState({noorGuard:1},'')}catch(x){}
+      if(cur!=='home')go('home');else toast('أنت في الصفحة الرئيسية — للخروج استخدم زر الصفحة الرئيسية في جهازك');}
+  });
+  setInterval(function(){var o=ov();
+    if(o&&!ovWas){try{history.pushState({ov:1},'')}catch(e){}}
+    else if(!o&&ovWas&&history.state&&history.state.ov){try{history.back()}catch(e){}}
+    ovWas=o},300);
+})();
 </script>
 </body>
 </html>

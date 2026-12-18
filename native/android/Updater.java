@@ -27,9 +27,9 @@ import java.util.concurrent.atomic.AtomicLong;
 /** تنزيل APK التحديث من داخل التطبيق بسرعة متعددة الاتصالات ثم فتح شاشة التثبيت مباشرة. */
 final class Updater {
     private static volatile boolean busy = false;
-    private static final int THREAD_COUNT = 6;
-    private static final long MIN_MULTIPART_BYTES = 1L * 1024L * 1024L; // 1 MB
-    private static final int BUFFER_SIZE = 131072; // 128 KB
+    private static final int THREAD_COUNT = 8;
+    private static final long MIN_MULTIPART_BYTES = 2L * 1024L * 1024L; // 2 MB
+    private static final int BUFFER_SIZE = 262144; // 256 KB
 
     private Updater() {}
 
@@ -100,6 +100,37 @@ final class Updater {
                 busy = false;
             }
         }, "noor-update").start();
+    }
+
+    /** يتتبّع تحويلات HTTP يدوياً (حتى 6) ويعيد الرابط النهائي؛ عند أي فشل يعيد الرابط الأصلي. */
+    private static String resolveFinalUrl(String urlStr) {
+        String cur = urlStr;
+        try {
+            for (int hop = 0; hop < 6; hop++) {
+                HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+                try {
+                    c.setInstanceFollowRedirects(false);
+                    c.setRequestMethod("GET");
+                    c.setConnectTimeout(10000);
+                    c.setReadTimeout(10000);
+                    c.setRequestProperty("Range", "bytes=0-0");
+                    c.setRequestProperty("User-Agent", "NoorIslam-Updater");
+                    int code = c.getResponseCode();
+                    if (code >= 300 && code < 400) {
+                        String loc = c.getHeaderField("Location");
+                        if (loc == null || loc.isEmpty()) return cur;
+                        cur = new URL(new URL(cur), loc).toString();
+                        continue;
+                    }
+                    return cur;
+                } finally {
+                    c.disconnect();
+                }
+            }
+        } catch (Throwable ignored) {
+            return urlStr;
+        }
+        return cur;
     }
 
     /** فحص دعم Range وحجم الملف الكامل عبر HEAD ثم GET مع Range: bytes=0-0 عند الحاجة. */

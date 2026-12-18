@@ -1,7 +1,7 @@
 {
-  "latestVersion": "10.8.5",
+  "latestVersion": "10.8.6",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث 10.8.5: إصلاح الميكروفون في مصحف التسميع، ووضعا «بنت» و«بدون إنترنت»، وحزمة أخف (حوالي 45MB).",
-  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/download/v10.8.5/Noor-Islam-Android.apk",
-  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/tag/v10.8.5"
+  "message": "تحديث 10.8.6: إذاعتا القرآن الكريم المصرية والسعودية بروابط جديدة مع كل إذاعات الصفحة، إصلاح الميكروفون والتسميع (بنت وبدون إنترنت) بحزمة أدق، وتنزيل أسرع للتحديث.",
+  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/download/v10.8.6/Noor-Islam-Android.apk",
+  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.4/releases/tag/v10.8.6"
 }
