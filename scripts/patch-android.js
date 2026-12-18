@@ -162,7 +162,7 @@ console.log('android patched');
   if (!m.includes('vnd.android.package-archive') && m.includes('</manifest>')) {
     m = m.replace(
       '</manifest>',
-      '    <queries><intent><action android:name=\"android.intent.action.VIEW\" /><data android:mimeType=\"application/vnd.android.package-archive\" /></intent></queries>\n</manifest>'
+      '    <queries><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.android.package-archive" /></intent></queries>\n</manifest>'
     );
   }
 

@@ -126,7 +126,7 @@ public class NoorBridge {
 
         @JavascriptInterface public void requestAllPerms() { b.act.runOnUiThread(() -> b.askPermissions(true)); }
 
-        /* ===== حالة الصلاحيات (لمركز الصلاحيات) ===== */
+        /* حالة الصلاحيات (لمركز الصلاحيات) */
         @JavascriptInterface public boolean hasNotificationPermission() {
             try { return NotificationManagerCompat.from(b.ctx).areNotificationsEnabled(); } catch (Exception e) { return true; }
         }
@@ -146,7 +146,7 @@ public class NoorBridge {
             try { return ((ActivityManager) b.ctx.getSystemService(Context.ACTIVITY_SERVICE)).isBackgroundRestricted(); } catch (Exception e) { return false; }
         }
 
-        /* ===== طلب الصلاحيات ===== */
+        /* طلب الصلاحيات */
         @JavascriptInterface public void requestNotificationPermission() {
             b.act.runOnUiThread(() -> {
                 try {
@@ -204,7 +204,7 @@ public class NoorBridge {
         @JavascriptInterface public void installUpdate(String url) { Updater.start(b.act, url); }
         @JavascriptInterface public boolean canInstallPackages() { return Updater.canInstall(b.act); }
 
-        /* ===== تنزيل سورة كاملة من جهة النظام ===== */
+        /* تنزيل سورة كاملة من جهة النظام */
         private final java.util.concurrent.ConcurrentHashMap<Integer, double[]> dls = new java.util.concurrent.ConcurrentHashMap<>();
         private final java.util.concurrent.atomic.AtomicInteger dlSeq = new java.util.concurrent.atomic.AtomicInteger(0);
 
@@ -246,30 +246,44 @@ public class NoorBridge {
             java.net.HttpURLConnection c = null;
             try {
                 c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setInstanceFollowRedirects(true);
                 c.setRequestProperty("User-Agent", "NoorIslam/10.8.7");
                 if (c.getResponseCode() / 100 != 2) throw new java.io.IOException("http " + c.getResponseCode());
                 long total = c.getContentLengthLong();
                 InputStream in = new java.io.BufferedInputStream(c.getInputStream(), 65536);
                 if (concat) {
                     java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-                    byte[] buf = new byte[16384]; int r;
-                    while ((r = in.read(buf)) > 0) { if (st[0] == 3) throw new java.io.IOException("stopped"); bo.write(buf, 0, r); }
-                    byte[] d = bo.toByteArray(); int s = 0, e = d.length;
-                    if (d.length > 10 && d[0] == 'I' && d[1] == 'D' && d[2] == '3') s = 10 + (((d[6] & 127) << 21) | ((d[7] & 127) << 14) | ((d[8] & 127) << 7) | (d[9] & 127));
+                    byte[] buf = new byte[16384];
+                    int r;
+                    while ((r = in.read(buf)) > 0) {
+                        if (st[0] == 3) throw new java.io.IOException("stopped");
+                        bo.write(buf, 0, r);
+                    }
+                    byte[] d = bo.toByteArray();
+                    int s = 0, e = d.length;
+                    if (d.length > 10 && d[0] == 'I' && d[1] == 'D' && d[2] == '3') {
+                        s = 10 + (((d[6] & 127) << 21) | ((d[7] & 127) << 14) | ((d[8] & 127) << 7) | (d[9] & 127));
+                    }
                     if (e > 128 && d[e - 128] == 'T' && d[e - 127] == 'A' && d[e - 126] == 'G') e -= 128;
                     if (s >= e) throw new java.io.IOException("empty");
                     out.write(d, s, e - s);
                 } else {
-                    byte[] buf = new byte[65536]; int r; long got = 0;
+                    byte[] buf = new byte[65536];
+                    int r;
+                    long got = 0;
                     while ((r = in.read(buf)) > 0) {
                         if (st[0] == 3) throw new java.io.IOException("stopped");
-                        out.write(buf, 0, r); got += r;
+                        out.write(buf, 0, r);
+                        got += r;
                         if (total > 0) st[1] = Math.min(0.99, got / (double) total);
                     }
                     if (got == 0) throw new java.io.IOException("empty");
                 }
-            } finally { if (c != null) c.disconnect(); }
+            } finally {
+                if (c != null) c.disconnect();
+            }
         }
 
         @JavascriptInterface public String downloadStatus(int id) {
@@ -281,7 +295,7 @@ public class NoorBridge {
 
         @JavascriptInterface public void cancelDownload(int id) { double[] st = dls.get(id); if (st != null) st[0] = 3; }
 
-        /* ===== حفظ ملف كبير في التنزيلات على دفعات ===== */
+        /* حفظ ملف كبير في التنزيلات على دفعات */
         private final java.util.HashMap<Integer, Object[]> saves = new java.util.HashMap<>();
         private int saveSeq = 0;
 

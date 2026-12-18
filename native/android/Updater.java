@@ -14,6 +14,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,12 +117,20 @@ final class Updater {
         }, "noor-update").start();
     }
 
+    private static HttpURLConnection openHttp(URL url) throws Exception {
+        return (HttpURLConnection) url.openConnection();
+    }
+
+    private static URL toUrl(String urlStr) {
+        return URI.create(urlStr).toURL();
+    }
+
     /** يتتبّع تحويلات HTTP يدوياً (حتى 6) ويعيد الرابط النهائي؛ عند أي فشل يعيد الرابط الأصلي. */
     private static String resolveFinalUrl(String urlStr) {
         String cur = urlStr;
         try {
             for (int hop = 0; hop < 6; hop++) {
-                HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+                HttpURLConnection c = openHttp(toUrl(cur));
                 try {
                     c.setInstanceFollowRedirects(false);
                     c.setRequestMethod("GET");
@@ -134,7 +143,7 @@ final class Updater {
                     if (code >= 300 && code < 400) {
                         String loc = c.getHeaderField("Location");
                         if (loc == null || loc.isEmpty()) return cur;
-                        cur = new URL(new URL(cur), loc).toString();
+                        cur = URI.create(cur).resolve(loc).toString();
                         continue;
                     }
                     return cur;
@@ -152,8 +161,7 @@ final class Updater {
     private static long probeTotalSizeAndRange(String urlStr) {
         HttpURLConnection conn = null;
         try {
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
+            conn = openHttp(toUrl(urlStr));
             conn.setRequestMethod("HEAD");
             conn.setInstanceFollowRedirects(true);
             conn.setConnectTimeout(15000);
@@ -179,8 +187,7 @@ final class Updater {
 
         HttpURLConnection rangeConn = null;
         try {
-            URL url = new URL(urlStr);
-            rangeConn = (HttpURLConnection) url.openConnection();
+            rangeConn = openHttp(toUrl(urlStr));
             rangeConn.setRequestMethod("GET");
             rangeConn.setInstanceFollowRedirects(true);
             rangeConn.setConnectTimeout(15000);
@@ -274,8 +281,7 @@ final class Updater {
             HttpURLConnection c = null;
             try {
                 deleteIfExists(partFile);
-                URL url = new URL(urlStr);
-                c = (HttpURLConnection) url.openConnection();
+                c = openHttp(toUrl(urlStr));
                 c.setInstanceFollowRedirects(true);
                 c.setConnectTimeout(20000);
                 c.setReadTimeout(30000);
@@ -325,7 +331,7 @@ final class Updater {
     }
 
     private static void downloadSingleStream(Activity a, String urlStr, File out) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+        HttpURLConnection c = openHttp(toUrl(urlStr));
         c.setInstanceFollowRedirects(true);
         c.setConnectTimeout(20000);
         c.setReadTimeout(30000);
