@@ -1,6 +1,6 @@
 {
   "name": "noor-islam",
-  "version": "10.9.0",
+  "version": "10.9.1",
   "description": "نور الإسلام - المنصة الإيمانية الشاملة",
   "author": {
     "name": "Noor Islam",
@@ -48,10 +48,13 @@
       ],
       "legalTrademarks": "Noor Islam"
     },
+    "portable": {
+      "artifactName": "Noor.Islam.${version}.exe"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "buildVersion": "10.9.0"
+    "buildVersion": "10.9.1"
   }
 }

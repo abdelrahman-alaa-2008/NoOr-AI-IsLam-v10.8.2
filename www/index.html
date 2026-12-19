@@ -687,7 +687,7 @@ html{scroll-behavior:auto!important}
                 <!-- توقيع المصمم + رقم الإصدار -->
                 <div class="hero-ayah" id="hero-ayah-nisa17" dir="rtl" lang="ar"><span class="ha-text" id="hero-ayah-text">﴿ إِنَّمَا ٱلتَّوْبَةُ عَلَى ٱللَّهِ لِلَّذِينَ يَعْمَلُونَ ٱلسُّوٓءَ بِجَهَٰلَةٍۢ ثُمَّ يَتُوبُونَ مِن قَرِيبٍۢ فَأُولَٰٓئِكَ يَتُوبُ ٱللَّهُ عَلَيْهِمْ ۗ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًا ﴾</span><span class="ha-ref">سورة النساء — الآية ١٧</span></div>
                 <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.9.0</div>
+                <div class="hero-ver" style="margin:.4rem 0 .9rem;opacity:.75;font-size:.72rem;font-weight:700">الإصدار 10.9.1</div>
                 <a href="https://wa.me/201551892486" target="_blank" rel="noopener noreferrer" class="noor-contact hero-contact"><i class="fab fa-whatsapp"></i> تواصل معنا — اضغط هنا</a>
                 <!-- شبكة الأقسام السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
@@ -781,7 +781,7 @@ html{scroll-behavior:auto!important}
                         </a>
                     </div>
                     <select id="radio-picker" onchange="switchRadioStation()" class="w-full p-3 rounded-xl bg-slate-800 border border-brand-gold text-white font-bold">
-                        <option value="dyn:cairo">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
+                        <option value="QRP_CAIRO">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <audio id="main-radio-audio" controls preload="none" class="w-full h-11 rounded-lg"></audio>
                     <p id="radio-state" class="text-xs text-amber-300 font-semibold min-h-[1rem]"></p>
@@ -829,7 +829,7 @@ html{scroll-behavior:auto!important}
                 <!-- وضع البث المباشر -->
                 <div id="quran-live-bar" class="hidden max-w-2xl mx-auto mb-6 space-y-4">
                     <select id="quran-live-picker" onchange="startQuranStream()" class="w-full p-3.5 rounded-xl border-2 border-brand-gold bg-brand-50 dark:bg-slate-800 font-bold text-center">
-                        <option value="dyn:cairo">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
+                        <option value="QRP_CAIRO">🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين</option>
                     </select>
                     <div class="p-4 rounded-2xl bg-slate-900 border border-brand-gold text-center">
                         <audio id="quran-live-audio" controls class="w-full h-11 rounded-lg"></audio>
@@ -1371,7 +1371,7 @@ html{scroll-behavior:auto!important}
         <div class="text-brand-amber font-serif text-base">۞ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ ۞</div>
         <div>منصة نور الإسلام — اللهم صلِّ وسلم على نبينا محمد ﷺ</div>
         <div class="noor-credit hero-credit"><span class="nc-l">✦</span> <b dir="ltr">ENG/Abdelrahman Alaa</b> <span class="nc-r">✦</span></div>
-    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.9.0</div><script>window.NOOR_APP_VERSION="10.9.0";</script>
+    <div class="noor-app-version" style="margin-top:.4rem;opacity:.75;font-size:.72rem">الإصدار 10.9.1</div><script>window.NOOR_APP_VERSION="10.9.1";</script>
     </footer>
 
     <script>
@@ -2815,8 +2815,8 @@ html{scroll-behavior:auto!important}
         ];
         const RADIO_GROUPS = [
             ['إذاعات القرآن الكريم — مصر والسعودية والجزائر', [
-                ['🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين', ['dyn:cairo']],
-                ['🇸🇦 إذاعة القرآن الكريم — السعودية (مكة المكرمة) · للسعوديين', ['dyn:saudi']],
+                ['🇪🇬 إذاعة القرآن الكريم — مصر (القاهرة 98.2 FM) · للمصريين', ['QRP_CAIRO']],
+                ['🇸🇦 إذاعة القرآن الكريم — السعودية (مكة المكرمة) · للسعوديين', ['QRP_SAUDI']],
                 ['🇩🇿 إذاعة القرآن الكريم — الجزائر · للجزائريين', ['dyn:algeria', 'sq:Radio-Quran-Algeria']],
                 ['القرآن الكريم — بث متنوع على مدار الساعة', qurango('mix')]
             ]],
@@ -2949,7 +2949,8 @@ html{scroll-behavior:auto!important}
                     return;
                 }
                 audio._failed = true;
-                liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(audio._label, audio._detail()), 'calm');
+                const strictNote = audio._live && audio._live.strict ? ' — لن نحوّلك إلى قارئ أو مصحف بديل، اضغط «إعادة المحاولة».' : '';
+                liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(audio._label, audio._detail()) + strictNote, 'calm');
             };
             const next = () => {
                 const L = audio._live;
@@ -3002,6 +3003,19 @@ html{scroll-behavior:auto!important}
                 }
             };
             audio._liveGo = autoplay => { audio._round = 0; audio._liveSet(0, autoplay); };
+            // 10.9.1: حارس البث المباشر — البث الحقيقي مدّته لا نهائية؛ أي مدّة محدودة = ملف/مصحف مسجّل فيُرفض ولا نُكمل عليه
+            const qrpGuard = () => {
+                const L = audio._live;
+                if (!L || !L.strict || audio._guardTok === audio._tok) return;
+                const d = audio.duration;
+                if (typeof d === 'number' && isFinite(d) && d > 0) {
+                    audio._guardTok = audio._tok;
+                    audio._note('ملف مسجّل وليس بثاً مباشراً');
+                    try { audio.pause(); } catch (e) { /* لا شيء */ }
+                    if (!next()) fail();
+                }
+            };
+            ['loadedmetadata', 'durationchange', 'playing'].forEach(ev => audio.addEventListener(ev, qrpGuard));
             audio.addEventListener('pause', () => { clearTimeout(audio._retryT); });
             audio.addEventListener('play', () => {
                 if (NET.offline()) { audio._failed = true; liveSay(msg, LIVE_MSG.offline, 'calm'); }
@@ -3042,14 +3056,18 @@ html{scroll-behavior:auto!important}
             });
         }
         // ====== 10.8.7: روابط حديثة لإذاعتي القاهرة والسعودية تُجلب مباشرة من دليل MP3Quran الرسمي + Radio Browser (بدل رابط ثابت قد يتعطّل) ======
-        const DYN_KEY = 'noor_dyn_streams_v2', DYN_TTL = 3600 * 1000;
+        try { localStorage.removeItem('noor_dyn_streams_v2'); localStorage.removeItem('noor_qrp_streams_v3'); } catch (e) { /* لا شيء */ }
+        const DYN_KEY = 'noor_qrp_streams_v4', DYN_TTL = 3600 * 1000;
         const dynCache = (() => { try { return JSON.parse(localStorage.getItem(DYN_KEY) || '{}'); } catch (e) { return {}; } })();
         const dynSave = () => { try { localStorage.setItem(DYN_KEY, JSON.stringify(dynCache)); } catch (e) { /* لا شيء */ } };
-        const isDyn = u => typeof u === 'string' && u.indexOf('dyn:') === 0;
+        // 10.9.1: معرّفات داخلية: QRP_* = بث مباشر حقيقي (محطة) — dyn:* للجزائر فقط. المعرّفات داخلية وليست روابط.
+        const isDyn = u => typeof u === 'string' && /^(dyn:|QRP_)/.test(u);
+        const dynKey = u => String(u).replace(/^(dyn:|QRP_)/, '').toLowerCase();
+        const isQrp = u => typeof u === 'string' && /^QRP_/.test(u);
         // 10.9.0: رابط «البث الرسمي/الموثّق» لكل إذاعة حسب الاختيار (ماسبيرو للقاهرة فقط)
         const OFFICIAL_LINKS = {
-            'dyn:cairo': { href: 'https://www.maspero.eg/stream/7', label: 'البث الرسمي لإذاعة القاهرة (ماسبيرو) ↗' },
-            'dyn:saudi': { href: 'https://www.mp3quran.net/ar/radio', label: 'دليل الإذاعات الرسمي — MP3Quran (السعودية) ↗' },
+            'QRP_CAIRO': { href: 'https://www.maspero.eg/stream/7', label: 'البث الرسمي لإذاعة القاهرة (ماسبيرو) ↗' },
+            'QRP_SAUDI': { href: 'https://www.mp3quran.net/ar/radio', label: 'دليل الإذاعات الرسمي — MP3Quran (السعودية) ↗' },
             'dyn:algeria': { href: 'https://surahquran.com/Radio-Quran-Algeria.html', label: 'صفحة بث إذاعة القرآن الكريم — الجزائر ↗' }
         };
         const officialFor = url => OFFICIAL_LINKS[url] || null;
@@ -3060,13 +3078,16 @@ html{scroll-behavior:auto!important}
             algeria: { mq: /(الجزائر|algeria|algerie)/i, cc: 'DZ' }
         };
         // إصلاح 10.8.7: روابط احتياطية ثابتة تُستخدم لو تعذّر جلب الروابط الحديثة (لا إنترنت كافٍ أو الدليل لا يردّ)
-        const DYN_FALLBACK = {
+        const QRP_STREAMS = {
             // 10.8.8: روابط رسمية ثابتة (نفس بث إذاعة القرآن الكريم من القاهرة / من السعودية في MP3Quran وsurahquran). تُجرَّب بالترتيب تلقائياً، وكل رابط بدائله على خوادم radiojar نفسها لنفس القناة.
             cairo: ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n11.radiojar.com/8s5u5tpdtwzuv', 'https://n0c.radiojar.com/8s5u5tpdtwzuv', 'https://n0a.radiojar.com/8s5u5tpdtwzuv', 'https://n0d.radiojar.com/8s5u5tpdtwzuv'],
             algeria: [],
             saudi: ['https://stream.radiojar.com/4wqre23fytzuv', 'https://stream.radiojar.com/0tpy1h0kxtzuv', 'https://n12.radiojar.com/4wqre23fytzuv', 'https://n11.radiojar.com/4wqre23fytzuv', 'https://n0c.radiojar.com/4wqre23fytzuv', 'https://n12.radiojar.com/0tpy1h0kxtzuv', 'https://n11.radiojar.com/0tpy1h0kxtzuv']
         };
         const QURAN_RE = /(قرآن|قران|quran|koran)/i;
+        // 10.9.1: اسم الإذاعة الحيّة يجب أن يكون «إذاعة…» ولا يحمل اسم قارئ/مصحف/تلاوات — وإلا يُهمل (هذا كان سبب تحوّل القاهرة إلى مصحف الحصري/مصطفى إسماعيل)
+        const QRP_REJECT = /(الشيخ|القارئ|قارئ|بصوت|مرتل|مجود|معلم|مصحف|تلاوات|الحصري|الحصرى|المنشاوي|عبد الباسط|عبدالباسط|مصطفى إسماعيل|البنا|العفاسي|السديس|الشريم|المعيقلي|الدوسري|الغامدي|العجمي|الرفاعي|reciter|sheikh|sheik|husary|hussary|minshawi|abdulbasit|abdul basit|ismail|banna|afasy|sudais|shuraim|dosari|ghamdi|ajmy|ajmi)/i;
+        const qrpName = (key, name) => { const d = DYN_DEF[key], n = String(name || ''); return !!d && d.mq.test(n) && QURAN_RE.test(n) && /(إذاعة|اذاعة|radio|راديو)/i.test(n) && !QRP_REJECT.test(n); };
         const RB_HOSTS = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
         const dynFetch = (url, ms) => new Promise(resolve => {
             let done = false;
@@ -3083,7 +3104,7 @@ html{scroll-behavior:auto!important}
             const j = await dynFetch('https://www.mp3quran.net/api/v3/radios?language=ar', 9000);
             const arr = (j && (j.radios || j.radio)) || (Array.isArray(j) ? j : []);
             return (Array.isArray(arr) ? arr : [])
-                .filter(r => r && r.url && d.mq.test(String(r.name || '')) && QURAN_RE.test(String(r.name || '')))
+                .filter(r => r && r.url && qrpName(key, r.name))
                 .map(r => String(r.url).trim());
         };
         const dynRb = async key => {
@@ -3091,19 +3112,19 @@ html{scroll-behavior:auto!important}
             for (const h of RB_HOSTS) {
                 const j = await dynFetch(h + '/json/stations/search?countrycode=' + d.cc + '&name=quran&hidebroken=true&order=clickcount&reverse=true&limit=25', 8000);
                 if (Array.isArray(j) && j.length) {
-                    return j.filter(x => x && x.lastcheckok !== 0).map(x => String(x.url_resolved || x.url || '').trim()).filter(Boolean);
+                    return j.filter(x => x && x.lastcheckok !== 0 && qrpName(key, x.name)).map(x => String(x.url_resolved || x.url || '').trim()).filter(Boolean);
                 }
             }
             return [];
         };
         // 10.9.0: القائمة الثابتة أولاً (تبدأ فوراً) ثم المصادر الديناميكية من MP3Quran/Radio Browser تُضاف كاحتياط — كان الجلب الديناميكي سابقاً لا يُستدعى أبداً
-        const dynStatic = u => DYN_FALLBACK[u.slice(4)] || [];
-        const dynGet = u => { const c = dynCache[u.slice(4)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
-        const dynClear = u => { if (isDyn(u)) { delete dynCache[u.slice(4)]; dynSave(); } };
+        const dynStatic = u => QRP_STREAMS[dynKey(u)] || [];
+        const dynGet = u => { const c = dynCache[dynKey(u)]; return c && c.u && c.u.length && (Date.now() - c.t < DYN_TTL) ? c.u : null; };
+        const dynClear = u => { if (isDyn(u)) { delete dynCache[dynKey(u)]; dynSave(); } };
         const dynPending = {};
         const mergeUniq = (a, b) => a.concat(b).filter((x, i, arr) => x && arr.indexOf(x) === i);
         function dynResolve(u) {
-            const key = u.slice(4), st = dynStatic(u), hit = dynGet(u);
+            const key = dynKey(u), st = dynStatic(u), hit = dynGet(u);
             if (hit) return Promise.resolve(mergeUniq(st, hit));
             if (dynPending[key]) return dynPending[key];
             dynPending[key] = Promise.all([dynMq(key).catch(() => []), dynRb(key).catch(() => [])])
@@ -3118,7 +3139,7 @@ html{scroll-behavior:auto!important}
             return dynPending[key];
         }
         // تجهيز هادئ مسبق ليبدأ البث فوراً عند الضغط
-        setTimeout(() => { if (!NET.offline()) { dynResolve('dyn:cairo'); dynResolve('dyn:saudi'); dynResolve('dyn:algeria'); } }, 4000);
+        setTimeout(() => { if (!NET.offline()) { dynResolve('QRP_CAIRO'); dynResolve('QRP_SAUDI'); dynResolve('dyn:algeria'); } }, 4000);
         // ====== 10.8.7: استخراج رابط البث الحي من صفحة الإذاعة في surahquran.com ======
         const SQ_KEY = 'noor_sq_streams_v1', SQ_TTL = 7 * 24 * 3600 * 1000;
         const sqCache = (() => { try { return JSON.parse(localStorage.getItem(SQ_KEY) || '{}'); } catch (e) { return {}; } })();
@@ -3168,14 +3189,17 @@ html{scroll-behavior:auto!important}
                 if (req !== audio._liveReq) return;
                 // 10.9.0: على صفحة https نؤخّر روابط http (محتوى مختلط يُحجب في المتصفح/WebView)
                 const secure = typeof location !== 'undefined' && location.protocol === 'https:';
-                const list = secure ? list0.filter(x => /^https:/i.test(x)).concat(list0.filter(x => !/^https:/i.test(x))) : list0;
+                const strict = isQrp(url);
+                // 10.9.1: عزل: إذاعات QRP_* لا تقبل روابط مصاحف القرّاء (qurango/mp3quran) كبديل صامت
+                const clean = strict ? list0.filter(x => !/qurango\.net\/radio\/|mp3quran\.net\/.*\.mp3|server\d+\.mp3quran/i.test(x)) : list0;
+                const list = secure ? clean.filter(x => /^https:/i.test(x)).concat(clean.filter(x => !/^https:/i.test(x))) : clean;
                 audio._tried = [];
                 if (!list.length) {
                     audio._live = null; audio._failed = true;
                     liveSay(msg, NET.offline() ? LIVE_MSG.offline : LIVE_MSG.fail(label, 'لم يُعثر على أي رابط بث صالح للإذاعة'), 'calm');
                     return;
                 }
-                audio._live = { list, i: 0 };
+                audio._live = { list, i: 0, strict };
                 audio._liveSet(0, autoplay);
                 if (!autoplay) liveSay(msg, LIVE_MSG.idle);
             };
@@ -6301,7 +6325,7 @@ html{scroll-behavior:auto!important}
             box.innerHTML = `
                 <button id="in-btn" class="${UI.btn} w-full">ثبّت التطبيق على هذا الجهاز</button>
                 <p id="in-status" class="text-center font-bold"></p>
-                <a id="in-win" href="NoorAlIslam.exe" download class="${UI.alt} block text-center">تنزيل نسخة ويندوز (.exe)</a>
+                <a id="in-win" href="https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/download/v10.9.1/Noor.Islam.10.9.1.exe" rel="noopener" class="${UI.alt} block text-center">تنزيل نسخة ويندوز (.exe)</a>
                 <div class="${UI.card} space-y-2 text-sm leading-loose">
                     <p><b>أندرويد:</b> افتح رابط الموقع في Chrome، ثم من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
                     <p><b>ويندوز:</b> افتح رابط الموقع في Edge أو Chrome، ثم اضغط أيقونة التثبيت في شريط العنوان.</p>
@@ -8961,7 +8985,7 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
 
     var ov = document.createElement("div");
     ov.id = "noor-tasmee-overlay";
-    ov.style.cssText = "position:fixed;inset:0;background:rgba(3,7,18,0.96);backdrop-filter:blur(12px);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:inherit;";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(3,7,18,0.985);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:inherit;contain:layout style;";
 
     var cd = document.createElement("div");
     cd.style.cssText = "background:linear-gradient(160deg,#0b1726,#132338);border:1px solid rgba(251,191,36,0.5);border-radius:22px;max-width:940px;width:100%;padding:22px;color:#f8fafc;box-shadow:0 25px 70px rgba(0,0,0,0.85);max-height:95vh;overflow-y:auto;";
@@ -8973,7 +8997,7 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
       + '    <div id="tsm-conn-badge" style="font-size:0.82rem;color:#10b981;margin-top:2px;">\u2705 \u064A\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0628\u0643\u0644\u0645\u0629 \u0641\u0648\u0631 \u0646\u0637\u0642\u0647\u0627 \u2022 \u064A\u0639\u0645\u0644 \u0628\u0646\u0650\u062A \u0648\u0628\u062F\u0648\u0646 \u0625\u0646\u062A\u0631\u0646\u062A 100%</div>'
       + '  </div>'
       + '  <div style="display:flex;gap:8px;align-items:center;">'
-      + '    <button id="tsm-close" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:7px 14px;font-weight:bold;cursor:pointer;">\u2716 \u0625\u063A\u0644\u0627\u0642</button>'
+      + '    <button id="tsm-full" type="button" title="ملء الشاشة" style="background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:7px 12px;font-weight:bold;cursor:pointer;">⛶ ملء الشاشة</button><button id="tsm-close" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:7px 14px;font-weight:bold;cursor:pointer;">\u2716 \u0625\u063A\u0644\u0627\u0642</button>'
       + '  </div>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px;">'
@@ -9082,7 +9106,14 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
       lastErrorMsg = "";
     }
 
+    var _rfRaf = 0;
+    // 10.9.1: دمج كل طلبات إعادة الرسم في إطار واحد (rAF) بدل رسم كامل مع كل نتيجة جزئية من التعرف — يزيل التقطيع
     function refreshSheet() {
+      if (_rfRaf) return;
+      _rfRaf = requestAnimationFrame(function() { _rfRaf = 0; refreshSheetNow(); });
+    }
+
+    function refreshSheetNow() {
       var pr = document.getElementById("tsm-progress");
       var scB = document.getElementById("tsm-score");
       var bn = document.getElementById("tsm-surah-banner");
@@ -9097,7 +9128,7 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
       pr.textContent = "\u0633\u0648\u0631\u0629 " + SN[cS - 1] + " \u2022 \u0627\u0644\u0622\u064A\u0629 " + Math.min(cA, eA) + " \u0645\u0646 " + eA;
       var acc = Math.max(50, Math.round(100 - (mistakes * 3)));
       scB.textContent = "\u0627\u0644\u062F\u0642\u0629: " + acc + "%";
-      rA.innerHTML = recitedHtml;
+      if (rA._h !== recitedHtml) { rA.innerHTML = recitedHtml; rA._h = recitedHtml; }
 
       if (cA > eA) {
         pA.innerHTML = "";
@@ -9131,7 +9162,7 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
           cSlot.textContent = "\uD83C\uDF99\uFE0F [ \u0627\u062A\u0644\u064F \u0627\u0644\u0622\u064A\u0629 (" + cA + ") \u2014 \u0633\u062A\u0638\u0647\u0631 \u0643\u0644\u0645\u0627\u062A\u0643 \u0647\u0646\u0627 \u0641\u0648\u0631\u0627\u064B ]";
         }
       }
-      sh.scrollTop = sh.scrollHeight;
+      if (sh._lastH !== sh.scrollHeight) { sh._lastH = sh.scrollHeight; sh.scrollTop = sh.scrollHeight; }
     }
 
     function completeAndLockCurrentAyah() {
@@ -9178,8 +9209,38 @@ window.__NOOR_QURAN_VERSES = [["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ
       resetSession();
     };
 
+    // 10.9.1: ملء الشاشة (حقيقي عند الدعم، وإلا وضع ممتد داخل التطبيق) مع خروج سلس بـ Esc/زر
+    var fsBtn = document.getElementById("tsm-full");
+    var fsOn = false, cdCss0 = cd.style.cssText, ovPad0 = ov.style.padding;
+    var shEl0 = document.getElementById("tsm-mushaf-sheet"), shCss0 = shEl0.style.cssText;
+    function fsNow() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function applyFsUI(on) {
+      fsOn = on;
+      ov.style.padding = on ? "0" : ovPad0;
+      cd.style.cssText = on ? cdCss0 + ";max-width:none;width:100%;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden;" : cdCss0;
+      shEl0.style.cssText = on ? shCss0 + ";flex:1;min-height:0;max-height:none;font-size:clamp(1.7rem,3.2vw,2.7rem);" : shCss0;
+      fsBtn.textContent = on ? "\u2B1B \u062E\u0631\u0648\u062C \u0645\u0646 \u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629" : "\u26F6 \u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629";
+      shEl0._lastH = -1;
+      refreshSheet();
+    }
+    function enterFs() {
+      var f = ov.requestFullscreen || ov.webkitRequestFullscreen;
+      if (f) { try { var p = f.call(ov); if (p && p.catch) p.catch(function() {}); } catch (e) {} }
+      applyFsUI(true);
+    }
+    function exitFs() {
+      if (fsNow()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+      applyFsUI(false);
+    }
+    fsBtn.onclick = function() { if (fsOn) exitFs(); else enterFs(); };
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function(ev) {
+      document.addEventListener(ev, function() { if (fsOn && !fsNow()) applyFsUI(false); });
+    });
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && fsOn && !fsNow()) applyFsUI(false); });
+
     document.getElementById("tsm-close").onclick = function() {
       stopRecognitionCleanly();
+      if (fsOn) exitFs();
       ov.style.display = "none";
     };
 
@@ -11258,7 +11319,7 @@ body.noor-track-off #noor-pg .pg-ay.on{background:transparent!important;box-shad
 </script>
 <script>
 (function () {
-  const CURRENT_VERSION = "10.9.0";
+  const CURRENT_VERSION = "10.9.1";
   /* داخل تطبيق الأندرويد ملف version.json المدمج هو نفسه نسخة التطبيق، فلا يظهر تحديث أبداً.
      لذلك يقرأ التطبيق الأصلي الملف من المستودع على الإنترنت (غيّر GH_REPO لو تغيّر اسم المستودع). */
   const GH_REPO = "abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7";
@@ -11783,7 +11844,7 @@ html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = '10.9.0';
+  const CURRENT_APP_VERSION = '10.9.1';
   const UPDATE_MANIFEST_URL = './version.json';
 
   function compareVersions(a, b) {
@@ -11935,5 +11996,51 @@ html.light [class*="bg-amber-500/"][class*="text-amber-"],html.light [class*="bg
   });
 })();
 </script>
+<script>
+/* 10.9.1: زر «تحديث» — يمسح كاش الصفحة العالق ثم يعيد التحميل بنسخة جديدة دون حذف بيانات المستخدم (الإعدادات/المحفوظات) */
+(function(){
+  window.noorHardRefresh = async function(){
+    try { if (window.NoorRadio && NoorRadio.toast) NoorRadio.toast('🔄 جاري تحديث الصفحة…', 2500); } catch(e){}
+    try {
+      document.querySelectorAll('audio').forEach(function(a){ try{a.pause()}catch(e){} });
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function(r){ return r.update().catch(function(){}); }));
+      }
+      if (window.caches) {
+        var ks = await caches.keys();
+        /* لا نحذف أصوات الأذان المخزّنة (./audio/*.mp3): عامل الخدمة لا يعيد تخزينها إلا عند تثبيت نسخة جديدة منه، فحذفها يُعطّل الأذان بلا إنترنت */
+        await Promise.all(ks.filter(function(k){ return k !== 'transformers-cache' && k !== 'noor-asr-lib'; }).map(async function(k){
+          var c = await caches.open(k), rq = await c.keys();
+          await Promise.all(rq.map(function(q){ return /\/audio\/[^\/?]+\.mp3(\?|$)/.test(q.url) ? null : c.delete(q); }));
+        }));
+      }
+    } catch(e){}
+    var u = new URL(location.href);
+    u.searchParams.set('_r', Date.now());
+    location.replace(u.toString());
+  };
+  function mk(){
+    if (document.getElementById('noor-refresh-fab')) return;
+    var b = document.createElement('button');
+    b.id = 'noor-refresh-fab'; b.type = 'button';
+    b.setAttribute('aria-label','تحديث الموقع'); b.title = 'تحديث الموقع (يتجاوز الكاش العالق)';
+    b.textContent = '🔄';
+    b.style.cssText = 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(251,191,36,.5);background:rgba(11,23,38,.92);color:#fbbf24;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;';
+    b.onclick = function(){ b.disabled = true; b.style.opacity = '.6'; window.noorHardRefresh(); };
+    document.body.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mk); else mk();
+})();
+</script>
+<style id="noor-fab-layout">
+/* 10.9.1: الأزرار العائمة في عمود رأسي على أقصى اليسار فوق شريط التنقل، بمسافة متساوية ودون تراكب. الترتيب من الأسفل: الجرس، الداكن، التحديث، «للأعلى» */
+:root{--noor-fab-s:44px;--noor-fab-g:12px;--noor-fab-x:6px;--noor-fab-b:calc(var(--nh-bn,0px) + env(safe-area-inset-bottom,0px) + 12px);--noor-fab-step:calc(var(--noor-fab-s) + var(--noor-fab-g))}
+html body #noor-refresh-fab,html body #noor-pg-open,html body #sal-fab,html body #to-top{position:fixed!important;left:calc(var(--noor-fab-x) + env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;transform:none!important;margin:0!important;width:var(--noor-fab-s)!important;height:var(--noor-fab-s)!important;min-width:0!important;padding:0!important;border-radius:50%!important;z-index:9000!important;font-size:1rem}
+html body #sal-fab{bottom:var(--noor-fab-b)!important}
+html body #noor-pg-open{bottom:calc(var(--noor-fab-b) + var(--noor-fab-step))!important}
+html body #noor-refresh-fab{bottom:calc(var(--noor-fab-b) + 2*var(--noor-fab-step))!important}
+html body #to-top{bottom:calc(var(--noor-fab-b) + 3*var(--noor-fab-step))!important}
+</style>
 </body>
 </html>

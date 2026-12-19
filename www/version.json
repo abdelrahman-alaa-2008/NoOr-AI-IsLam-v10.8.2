@@ -1,8 +1,8 @@
 {
-  "version": "10.9.0",
-  "latestVersion": "10.9.0",
+  "version": "10.9.1",
+  "latestVersion": "10.9.1",
   "title": "حدّث التطبيق الآن",
-  "message": "تحديث 10.9.0: تحسين التحميل الداخلي على الشبكات البطيئة جدًا مع استئناف التحميل وتوحيد أرقام الإصدار.",
-  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/download/v10.9.0/Noor-Islam-Android.apk",
-  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/tag/v10.9.0"
+  "message": "تحديث 10.9.1: إصلاح إذاعتي القرآن الكريم من القاهرة والسعودية كبث مباشر حقيقي (دون التحويل إلى مصحف قارئ)، وتسريع مصحف التسميع الذكي مع وضع ملء الشاشة، وزر تحديث الموقع.",
+  "apkUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/download/v10.9.1/Noor-Islam-Android.apk",
+  "releaseUrl": "https://github.com/abdelrahman-alaa-2008/NoOr-AI-IsLam-v10.8.7/releases/tag/v10.9.1"
 }
